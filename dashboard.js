@@ -2,13 +2,14 @@
   'use strict';
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { tab: 'scan', filter: 'all', page: 1, pageSize: 40, query: '', board: 'ALL', snapshot: null, rows: [], signalPage: 1, signalPageSize: 40, charts: [], resizeObservers: [], selectedCode: null, period: 'day', chartRequest: 0, chartPending: false, storageDirty: false, stopped: false, lastRefreshAt: null };
+  const state = { tab: 'scan', filter: 'all', page: 1, pageSize: 40, query: '', board: 'ALL', snapshot: null, rows: [], signalPage: 1, signalPageSize: 40, archivePage: 1, archivePageSize: 50, archiveQuery: '', archiveSide: 'top', archiveState: 'all', archiveBoard: 'all', archiveResult: null, archiveLoading: false, archiveRequest: 0, charts: [], resizeObservers: [], selectedCode: null, period: 'day', chartRequest: 0, chartPending: false, storageDirty: false, stopped: false, lastRefreshAt: null };
   const boardNames = { MAIN: '主板', CHINEXT: '创业板', STAR: '科创板', BJ: '北交所', OTHER: '其他' };
   const pageTitles = {
     scan: ['全市场课程筛选', 'MACD日期窗口筛选 · 命中项仍须核验筹码与图形条件'],
     backtest: ['回测与复测', '只呈现可复算的 MACD 子条件实验，不等同课程完整绩效'],
     flow: ['资金迹象', '展示盘口和量价代理字段；资金账户身份保持未知'],
     monitor: ['实时监控', '全市场批次轮询 · 课程日线信号等待收盘确认'],
+    archive: ['全市场背离', '已归档的 MACD DIF 顶底背离；各股票日期分开标注'],
     data: ['数据与算法', '接口、覆盖日期、指标口径及算法门控']
   };
   const fmt = (value, digits = 2) => value == null || !Number.isFinite(Number(value)) ? '--' : Number(value).toFixed(digits);
@@ -22,6 +23,11 @@
       if (options.method && options.method !== 'GET') throw new Error('在线快照只读；请使用电脑端更新数据');
       if (path === '/api/snapshot') return apiFile('snapshot.json');
       if (path === '/api/status') return apiFile('status.json');
+      if (path === '/api/divergence-archive/summary') {
+        staticArchivePromise ||= apiFile('divergence-archive.json');
+        return staticArchivePromise.then(archive => archive.summary);
+      }
+      if (path.startsWith('/api/divergence-archive')) return loadStaticArchive(path);
       const chart = path.match(/^\/api\/stock\/(\d{6})\/chart\?period=(day|30m|5m)$/);
       if (chart) return apiFile(`charts/${chart[1]}-${chart[2]}.json`);
       throw new Error('在线快照未包含此数据，请打开电脑端读取行情');
@@ -30,6 +36,28 @@
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
     return payload;
+  }
+
+  let staticArchivePromise;
+  async function loadStaticArchive(path) {
+    staticArchivePromise ||= apiFile('divergence-archive.json');
+    const archive = await staticArchivePromise;
+    const params = new URLSearchParams(path.split('?')[1] || '');
+    const side = params.get('side') === 'bottom' ? 'bottom' : 'top';
+    const page = Math.max(1, Number(params.get('page') || 1));
+    const pageSize = Math.max(1, Math.min(100, Number(params.get('pageSize') || 50)));
+    const q = (params.get('q') || '').trim().toLowerCase();
+    const board = params.get('board') || 'all';
+    const stateFilter = params.get('state') || 'all';
+    const rows = (archive.events[side] || []).filter(row => {
+      if (q && !`${row.code} ${row.name}`.toLowerCase().includes(q)) return false;
+      if (board !== 'all' && row.board !== board) return false;
+      if (stateFilter !== 'all' && row.state !== stateFilter) return false;
+      return true;
+    });
+    rows.sort((a, b) => String(b.confirmedAt || '').localeCompare(String(a.confirmedAt || '')) ||
+      String(b.dataAsOf || '').localeCompare(String(a.dataAsOf || '')) || String(b.code).localeCompare(String(a.code)));
+    return { summary: archive.summary, side, page, pageSize, total: rows.length, rows: rows.slice((page - 1) * pageSize, page * pageSize) };
   }
 
   async function apiFile(path) {
@@ -166,6 +194,85 @@
         <td>${signal.asOf || '--'}</td><td><span class="badge ${fresh ? 'pending' : 'stale'}">${escapeHtml(signal.state)}</span></td>
         <td>${timeText(signal.quoteReceivedAt || signal.generatedAt)}</td></tr>`;
     }).join('') : '<tr><td colspan="7" class="loading-cell">没有当前课程观察候选。</td></tr>';
+  }
+
+  async function loadArchive() {
+    const request = ++state.archiveRequest;
+    state.archiveLoading = true;
+    const body = $('#archiveRows');
+    if (!state.archiveResult) body.innerHTML = '<tr><td colspan="8" class="loading-cell">读取归档…</td></tr>';
+    try {
+      const params = new URLSearchParams({
+        side: state.archiveSide, page: state.archivePage, pageSize: state.archivePageSize,
+        q: state.archiveQuery, board: state.archiveBoard, state: state.archiveState
+      });
+      const response = await api('/api/divergence-archive?' + params);
+      if (request !== state.archiveRequest) return;
+      state.archiveResult = response;
+      renderArchive();
+    } catch (error) {
+      if (request !== state.archiveRequest) return;
+      body.innerHTML = `<tr><td colspan="8" class="loading-cell">归档读取失败：${escapeHtml(error.message)}</td></tr>`;
+      $('#archiveMeta').textContent = '未能读取历史归档';
+    } finally {
+      if (request === state.archiveRequest) state.archiveLoading = false;
+    }
+  }
+
+  function renderArchive() {
+    const result = state.archiveResult;
+    if (!result) return;
+    const summary = result.summary;
+    const range = summary.dataDateRange || {};
+    const sideName = result.side === 'top' ? '顶背离' : '底背离';
+    $('#archiveMeta').textContent = `归档生成 ${timeText(summary.observedAt)} · 数据日期 ${range.minimum || '--'} 至 ${range.maximum || '--'} · 历史缓存，仅复盘`;
+    const counts = summary.difEventCounts || {};
+    const metrics = [['母池股票', comma(summary.requested)], ['归档覆盖', `${comma(summary.covered)} / ${comma(summary.requested)}`],
+      ['历史顶背离事件', comma(counts.top)], ['历史底背离事件', comma(counts.bottom)]];
+    $('#archiveMetrics').innerHTML = metrics.map(([name,value]) => `<div class="archive-metric"><span>${name}</span><b>${value}</b></div>`).join('');
+    $('#archivePageText').textContent = result.total ? `第 ${comma((result.page-1)*result.pageSize+1)}–${comma((result.page-1)*result.pageSize+result.rows.length)} 项 / ${comma(result.total)} 项 ${sideName}` : `没有符合条件的${sideName}`;
+    $('#prevArchivePage').disabled = result.page <= 1;
+    $('#nextArchivePage').disabled = result.page * result.pageSize >= result.total;
+    $('#archiveRows').innerHTML = result.rows.length ? result.rows.map(row => `<tr>
+      <td class="archive-code"><button class="stock-link" data-code="${escapeHtml(row.code)}" aria-label="打开 ${escapeHtml(row.name || row.code)} ${escapeHtml(row.code)} K线与指标">${escapeHtml(row.code)}</button></td><td>${escapeHtml(row.name || '--')}</td><td>${escapeHtml(boardNames[row.board] || row.board || '--')}</td>
+      <td>${escapeHtml(row.dataAsOf || '--')}<small class="archive-stale">历史缓存</small></td>
+      <td>${fmt(row.firstPrice)} / ${fmt(row.firstDif,4)}<small class="archive-stale">${escapeHtml(timeText(row.firstTime))}</small></td>
+      <td>${fmt(row.secondPrice)} / ${fmt(row.secondDif,4)}<small class="archive-stale">${escapeHtml(timeText(row.secondTime))}</small></td>
+      <td>${escapeHtml(timeText(row.confirmedAt))}<small class="archive-stale">确认延后 ${row.confirmationDelayBars} 根 · 距今归档 ${row.ageBars} 根</small></td>
+      <td class="${row.state === 'invalidated' ? 'loss' : 'gain'}">${row.state === 'invalidated' ? '后续越界' : '归档范围内未越界'}</td></tr>`).join('') : '<tr><td colspan="8" class="loading-cell">没有符合筛选条件的历史事件。</td></tr>';
+  }
+
+  function downloadArchivePage() {
+    const rows = state.archiveResult?.rows || [];
+    if (!rows.length) return;
+    const columns = ['code','name','board','dataAsOf','firstTime','firstPrice','firstDif','secondTime','secondPrice','secondDif','confirmedAt','confirmationDelayBars','ageBars','state','invalidationBoundary','invalidatedAt'];
+    const csv = [columns, ...rows.map(row => columns.map(key => row[key] ?? ''))]
+      .map(row => row.map(value => '"' + String(value).replaceAll('"','""') + '"').join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a'); link.href = url; link.download = `MACD历史${state.archiveSide === 'top' ? '顶' : '底'}背离_第${state.archivePage}页.csv`; link.click(); URL.revokeObjectURL(url);
+  }
+
+  async function refreshArchive() {
+    const button = $('#refreshArchive');
+    button.disabled = true;
+    try {
+      await api('/api/divergence-archive/scan', { method: 'POST' });
+      for (let attempt = 0; attempt < 240; attempt++) {
+        const status = await api('/api/divergence-archive/status');
+        if (status.state === 'completed') {
+          state.archivePage = 1;
+          await loadArchive();
+          return;
+        }
+        if (status.state === 'error' || status.state === 'interrupted') throw new Error(status.error || '历史扫描中断');
+        $('#archiveMeta').textContent = `正在扫描本机历史缓存 ${comma(status.done || 0)} / ${comma(status.total || 5580)}；旧归档保留至新扫描完成。`;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      throw new Error('扫描仍在后台进行；稍后刷新归档页查看结果。');
+    } catch (error) {
+      $('#archiveMeta').textContent = `扫描未更新旧归档：${error.message}`;
+      await loadArchive();
+    } finally { button.disabled = false; }
   }
 
   function renderQuality(status) {
@@ -306,9 +413,16 @@
     document.querySelectorAll('.tab-view').forEach(view => { view.hidden = view.id !== `view-${tab}`; });
     $('#pageTitle').textContent = pageTitles[tab][0];
     $('#pageSubtitle').textContent = pageTitles[tab][1];
+    if (tab === 'archive') loadArchive();
   }
 
   function destroyCharts() {
+    if (state.divergenceDecoration) {
+      state.divergenceDecoration.markerPlugin?.detach();
+      state.divergenceDecoration.overlays.forEach(series => state.chartSeries?.macd?.removeSeries(series));
+    }
+    state.divergenceDecoration = null;
+    state.chartSeries = null;
     state.resizeObservers.forEach(observer => observer.disconnect());
     state.resizeObservers = [];
     state.charts.forEach(chart => chart.remove());
@@ -351,6 +465,45 @@
     return series;
   }
 
+  function renderMacdDivergences(data) {
+    const pane = state.chartSeries?.macd;
+    const difSeries = state.chartSeries?.difSeries;
+    if (!pane || !difSeries) return;
+    const bars = data.bars || [];
+    const events = (data.divergence?.events || []).filter(event => event.difDivergence);
+    const overlays = [];
+    const markers = [];
+    for (const event of events) {
+      const first = event.first;
+      const second = event.second;
+      const confirmed = bars[event.availableIndex];
+      if (!first || !second || !confirmed) continue;
+      const isTop = event.kind === 'top';
+      const color = event.state === 'invalidated' ? '#889398' : isTop ? '#b06335' : '#176d64';
+      const link = pane.addSeries(LightweightCharts.LineSeries, {
+        color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
+        lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false
+      });
+      link.setData([
+        { time: first.time, value: first.dif },
+        { time: second.time, value: second.dif }
+      ]);
+      overlays.push(link);
+      const side = isTop ? '顶' : '底';
+      const suffix = event.histogramDivergence ? ' / 柱弱' : '';
+      const invalid = event.state === 'invalidated' ? ' / 已越界' : '';
+      const position = isTop ? 'aboveBar' : 'belowBar';
+      markers.push(
+        { id: event.id + '-p1', time: first.time, position, color, shape: 'circle', text: side + 'P1', size: 1 },
+        { id: event.id + '-p2', time: second.time, position, color, shape: 'circle', text: side + 'P2', size: 1 },
+        { id: event.id + '-confirmed', time: event.availableTime, position, color,
+          shape: isTop ? 'arrowDown' : 'arrowUp', text: side + '确认' + suffix + invalid, size: 1 }
+      );
+    }
+    const markerPlugin = markers.length ? LightweightCharts.createSeriesMarkers(difSeries, markers) : null;
+    state.divergenceDecoration = { overlays, markerPlugin };
+  }
+
   function buildCharts(data) {
     destroyCharts();
     if (!window.LightweightCharts) throw new Error('K线图组件未加载');
@@ -390,7 +543,7 @@
     const macd = makeChart('macdChart', 105, intraday);
     const hist = macd.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
     hist.setData(bars.map(row => ({ time: row.time, value: row.macd, color: row.macd >= 0 ? '#d68183' : '#73a98b' })));
-    addLine(macd, bars, 'dif', '#276eaa');
+    const difSeries = addLine(macd, bars, 'dif', '#276eaa');
     addLine(macd, bars, 'dea', '#c18a23');
 
     const osc = makeChart('oscChart', 115, intraday);
@@ -414,6 +567,8 @@
     const to = bars.length - 1;
     const from = Math.max(0, to - (intraday ? 180 : 140));
     price.timeScale().setVisibleLogicalRange({ from, to: to + 2 });
+    state.chartSeries = { price, macd, candles, difSeries };
+    renderMacdDivergences(data);
     renderIndicatorGrid(data);
   }
 
@@ -552,6 +707,7 @@
     $('#prevSignalPage').addEventListener('click', () => { state.signalPage = Math.max(1, state.signalPage - 1); renderSignalTable(); });
     $('#nextSignalPage').addEventListener('click', () => { state.signalPage += 1; renderSignalTable(); });
     $('#signalRows').addEventListener('click', event => { const button = event.target.closest('[data-code]'); if (button) openStock(button.dataset.code); });
+    $('#archiveRows').addEventListener('click', event => { const button = event.target.closest('[data-code]'); if (button) openStock(button.dataset.code); });
     $('#refreshNow').addEventListener('click', refreshNow);
     $('#refreshMonitor').addEventListener('click', refreshNow);
     $('#refreshDaily').addEventListener('click', refreshDaily);
@@ -563,6 +719,14 @@
     $('#stockDialog').addEventListener('click', event => { if (event.target === $('#stockDialog')) $('#stockDialog').close(); });
     $('#stockDialog').addEventListener('close', () => { state.chartRequest += 1; state.chartPending = false; destroyCharts(); });
     $('#refreshChart').addEventListener('click', () => loadChart(state.period, true));
+    $('#archiveSearch').addEventListener('input', event => { state.archiveQuery = event.target.value; state.archivePage = 1; loadArchive(); });
+    $('#archiveSide').addEventListener('change', event => { state.archiveSide = event.target.value; state.archivePage = 1; loadArchive(); });
+    $('#archiveState').addEventListener('change', event => { state.archiveState = event.target.value; state.archivePage = 1; loadArchive(); });
+    $('#archiveBoard').addEventListener('change', event => { state.archiveBoard = event.target.value; state.archivePage = 1; loadArchive(); });
+    $('#prevArchivePage').addEventListener('click', () => { state.archivePage = Math.max(1, state.archivePage-1); loadArchive(); });
+    $('#nextArchivePage').addEventListener('click', () => { state.archivePage += 1; loadArchive(); });
+    $('#downloadArchive').addEventListener('click', downloadArchivePage);
+    $('#refreshArchive').addEventListener('click', refreshArchive);
     document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('.period-button').forEach(item => item.classList.toggle('active', item === button));
       loadChart(button.dataset.period, true);
@@ -575,7 +739,7 @@
     if (window.MACDGP_STATIC) {
       $('#liveStatus').textContent = '在线历史快照 · 非实时';
       $('#pageSubtitle').textContent = `历史研究快照，截至 ${state.snapshot.meta.asOf}；实时行情请使用电脑端。`;
-      for (const id of ['refreshNow', 'refreshMonitor', 'refreshDaily', 'saveStorageDirectory', 'stopMonitor', 'refreshChart']) {
+      for (const id of ['refreshNow', 'refreshMonitor', 'refreshDaily', 'saveStorageDirectory', 'stopMonitor', 'refreshChart','refreshArchive']) {
         $(`#${id}`).disabled = true;
         $(`#${id}`).title = '在线历史快照；电脑端提供此操作';
       }

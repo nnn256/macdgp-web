@@ -26,6 +26,7 @@
       <button class="nav-tab" data-tab="backtest" aria-selected="false">回测与复测</button>
       <button class="nav-tab" data-tab="flow" aria-selected="false">资金迹象</button>
       <button class="nav-tab" data-tab="monitor" aria-selected="false">实时监控</button>
+      <button class="nav-tab" data-tab="archive" aria-selected="false">全市场背离</button>
       <button class="nav-tab" data-tab="data" aria-selected="false">数据与算法</button>
     </nav>
 
@@ -113,6 +114,21 @@
         </div>
       </section>
 
+      <section id="view-archive" class="tab-view" hidden>
+        <div class="backtest-warning"><b>历史归档，不是当前信号。</b>使用 THS 日线缓存，各股票数据日期可能不同；这里只列 DIF 背离代理。未越界只表示归档后续数据未突破边界，不代表当前仍有效，也不是课程买卖点。</div>
+        <div class="content-panel"><div class="panel-head"><div><h2>沪深京全市场 DIF 背离归档</h2><p id="archiveMeta">读取扫描摘要…</p></div><button class="button" id="downloadArchive">导出当前页</button></div>
+          <div class="archive-metrics" id="archiveMetrics"></div>
+          <div class="toolbar archive-toolbar"><div class="filters">
+            <input id="archiveSearch" type="search" placeholder="代码 / 名称" aria-label="搜索归档股票">
+            <select id="archiveSide" aria-label="背离方向"><option value="top">MACD顶背离</option><option value="bottom">MACD底背离</option></select>
+            <select id="archiveState" aria-label="后续边界状态"><option value="all">全部状态</option><option value="boundary_intact">后续未越界</option><option value="invalidated">后续越界</option></select>
+            <select id="archiveBoard" aria-label="市场板块"><option value="all">全部板块</option><option value="MAIN">主板</option><option value="CHINEXT">创业板</option><option value="STAR">科创板</option><option value="BJ">北交所</option><option value="OTHER">其他</option></select>
+          </div><button class="button primary" id="refreshArchive">重新读取归档</button></div>
+          <div class="table-wrap archive-table-wrap"><table class="archive-table"><thead><tr><th>代码</th><th>名称</th><th>板块</th><th>该股数据截至</th><th>极值1 · 价格 / DIF</th><th>极值2 · 价格 / DIF</th><th>可识别时间</th><th>状态</th></tr></thead><tbody id="archiveRows"><tr><td colspan="8" class="loading-cell">正在读取归档…</td></tr></tbody></table></div>
+          <div class="pagination"><span id="archivePageText">--</span><div><button id="prevArchivePage" aria-label="上一页归档结果">‹</button><button id="nextArchivePage" aria-label="下一页归档结果">›</button></div></div>
+        </div>
+      </section>
+
       <section id="view-data" class="tab-view" hidden>
         <div class="content-panel"><h2>接口与覆盖</h2>
           <div class="source-row"><code>POST /api/batch-quote</code><span>本机 TDX · 每批最多 50 只 · 沪深京</span><b id="batchStatus">等待扫描</b></div>
@@ -147,7 +163,7 @@
       <div class="chart-legend"><span class="key red">收涨</span><span class="key green">收跌</span><span class="key ma5">MA5</span><span class="key ma10">MA10</span><span class="key ma20">MA20</span><span class="key boll">BOLL</span><span class="key live">本轮TDX报价</span></div>
       <div id="priceChart" class="chart price-chart" aria-label="价格与均线 K 线图"></div>
       <div class="chart-caption"><b>成交量</b><span id="volumeLabel">VOL · VOL-MA5 / 20</span></div><div id="volumeChart" class="chart small-chart"></div>
-      <div class="chart-caption"><b>MACD</b><span>12 / 26 / 9 · 柱体 = 2 × (DIF − DEA)</span></div><div id="macdChart" class="chart small-chart"></div>
+      <div class="chart-caption"><b>MACD</b><span>12 / 26 / 9 · DIF 背离比较点与确认标记显示在本副图</span></div><div id="macdChart" class="chart small-chart"></div>
       <div class="chart-caption"><b>RSI / KDJ</b><span>RSI 6 / 14 · KDJ 9 / 3 / 3</span></div><div id="oscChart" class="chart small-chart"></div>
       <div class="indicator-grid" id="indicatorGrid"></div>
       <div class="dialog-bottom">

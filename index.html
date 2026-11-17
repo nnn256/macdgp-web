@@ -27,6 +27,7 @@
       <button class="nav-tab" data-tab="flow" aria-selected="false">资金迹象</button>
       <button class="nav-tab" data-tab="monitor" aria-selected="false">实时监控</button>
       <button class="nav-tab" data-tab="archive" aria-selected="false">全市场背离</button>
+      <button class="nav-tab" data-tab="verification" aria-selected="false">核验与提醒 <span id="verificationBadge" class="nav-count" hidden>0</span></button>
       <button class="nav-tab" data-tab="data" aria-selected="false">数据与算法</button>
     </nav>
 
@@ -129,7 +130,19 @@
         </div>
       </section>
 
+      <section id="view-verification" class="tab-view" hidden>
+        <div class="content-panel"><div class="panel-head"><div><h2>背离确认后的逐日核验</h2><p id="verificationMeta">按实际完整交易日记录 1 / 3 / 5 / 10 / 20 日阶段；停牌、缺数据不会按自然日补算。</p></div><div class="head-actions"><button class="button" id="downloadVerification">导出筛选记录</button><button class="button primary" id="replayVerification">历史缓存回填</button></div></div>
+          <div class="verification-metrics" id="verificationMetrics"></div>
+          <div class="verification-note" id="verificationStatus" role="status">打开本页后读取核验记录；历史回填只补记历史观察。</div>
+          <div class="toolbar verification-toolbar"><div class="filters"><label class="search-wrap"><span class="sr-only">搜索核验股票</span><input id="verificationSearch" type="search" placeholder="代码 / 名称"></label><select id="verificationState" aria-label="核验状态"><option value="all">全部状态</option><option value="pending">跟踪中</option><option value="pending_data">等待数据</option><option value="complete">阶段完成</option><option value="reviewed">已人工复核</option><option value="historical">历史回填</option></select></div><button class="button" id="refreshVerification">读取最新记录</button></div>
+          <div class="table-wrap verification-table-wrap"><table class="verification-table"><thead><tr><th>股票 / 方向</th><th>确认日 / 首次记录</th><th>数据截至</th><th>实际验证天数</th><th>下一阶段</th><th>状态 / 来源</th><th>明细</th></tr></thead><tbody id="verificationRows"><tr><td colspan="7" class="loading-cell">尚未读取核验记录。</td></tr></tbody></table></div>
+          <div class="pagination"><span id="verificationPageText">--</span><div><button id="prevVerificationPage" aria-label="上一页核验记录">‹</button><button id="nextVerificationPage" aria-label="下一页核验记录">›</button></div></div>
+        </div>
+        <div class="content-panel"><div class="panel-head"><div><h2>页内提醒</h2><p>提醒按事件和阶段去重；历史回填不会触发系统通知。</p></div><button class="button" id="enableNotifications">启用系统通知</button></div><p class="verification-note" id="notificationStatus">默认只在本页显示。系统通知需点击启用，并由浏览器授权。</p><div id="verificationAlerts" class="verification-alerts" aria-live="polite"><div class="empty-note">暂无提醒。</div></div></div>
+      </section>
+
       <section id="view-data" class="tab-view" hidden>
+        <div class="content-panel"><div class="panel-head"><div><h2>本机资源与计算</h2><p id="computeMeta">读取 CPU、内存和显卡状态；使用情况以实际计算记录为准。</p></div><button class="button" id="refreshCompute">更新资源状态</button></div><div class="compute-grid" id="computeGrid"><div class="empty-note">打开本页后读取本机资源。</div></div><div id="computeExecution" class="compute-execution"></div><div class="compute-controls"><label for="computeBackend">计算后端</label><select id="computeBackend"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="gpu">GPU（需通过验证）</option></select><label for="computeWorkers">并发数</label><input id="computeWorkers" type="number" min="1" max="8" step="1" placeholder="自动"><button class="button primary" id="saveCompute">保存计算设置</button><button class="button" id="benchmarkCompute">验证显卡与测速</button></div><p id="computeConfigStatus" class="verification-note" role="status">自动模式根据资源与真实验证结果选择后端；并发留空时按可用内存与核心数决定。</p><div id="computeBenchmark" class="verification-note" role="status"></div></div>
         <div class="content-panel"><h2>接口与覆盖</h2>
           <div class="source-row"><code>POST /api/batch-quote</code><span>本机 TDX · 每批最多 50 只 · 沪深京</span><b id="batchStatus">等待扫描</b></div>
           <div class="source-row"><code>GET /api/kline-all/ths</code><span>600 根前复权日线 · 个股点开时加载</span><b>已接入</b></div>

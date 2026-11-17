@@ -4,12 +4,14 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = { tab: 'scan', filter: 'all', page: 1, pageSize: 40, query: '', board: 'ALL', snapshot: null, rows: [], signalPage: 1, signalPageSize: 40, archivePage: 1, archivePageSize: 50, archiveQuery: '', archiveSide: 'top', archiveState: 'all', archiveBoard: 'all', archiveResult: null, archiveLoading: false, archiveRequest: 0, charts: [], resizeObservers: [], selectedCode: null, period: 'day', chartRequest: 0, chartPending: false, storageDirty: false, stopped: false, lastRefreshAt: null };
   const boardNames = { MAIN: '主板', CHINEXT: '创业板', STAR: '科创板', BJ: '北交所', OTHER: '其他' };
+  Object.assign(state, { verificationPage: 1, verificationPageSize: 50, verificationQuery: '', verificationFilter: 'all', verificationRequest: 0, verificationResult: null, verificationSummary: null, verificationAlerts: [], verificationLoading: false, verificationExpanded: new Set(), verificationDrafts: new Map(), verificationBusy: false, verificationLastLoad: 0, computeLoading: false, computeLastLoad: 0, computeDirty: false, benchmarkActive: false, benchmarkPending: false, extensionPolling: false, notificationEnabled: false, notificationsEnabledAt: 0, alertBaseline: false, knownAlertIds: new Set(), replayActive: false });
   const pageTitles = {
     scan: ['全市场课程筛选', 'MACD日期窗口筛选 · 命中项仍须核验筹码与图形条件'],
     backtest: ['回测与复测', '只呈现可复算的 MACD 子条件实验，不等同课程完整绩效'],
     flow: ['资金迹象', '展示盘口和量价代理字段；资金账户身份保持未知'],
     monitor: ['实时监控', '全市场批次轮询 · 课程日线信号等待收盘确认'],
     archive: ['全市场背离', '已归档的 MACD DIF 顶底背离；各股票日期分开标注'],
+    verification: ['核验与提醒', '确认后按实际交易日持续核验；每阶段收盘变化与人工复核分别记录'],
     data: ['数据与算法', '接口、覆盖日期、指标口径及算法门控']
   };
   const fmt = (value, digits = 2) => value == null || !Number.isFinite(Number(value)) ? '--' : Number(value).toFixed(digits);
@@ -23,6 +25,8 @@
       if (options.method && options.method !== 'GET') throw new Error('在线快照只读；请使用电脑端更新数据');
       if (path === '/api/snapshot') return apiFile('snapshot.json');
       if (path === '/api/status') return apiFile('status.json');
+      if (path === '/api/compute') return apiFile('compute.json');
+      if (path.startsWith('/api/verification')) return loadStaticVerification(path);
       if (path === '/api/divergence-archive/summary') {
         staticArchivePromise ||= apiFile('divergence-archive.json');
         return staticArchivePromise.then(archive => archive.summary);
@@ -39,6 +43,35 @@
   }
 
   let staticArchivePromise;
+  let staticVerificationPromise;
+  async function loadStaticVerification(path) {
+    if (path === '/api/verification/summary') {
+      try { return await apiFile('verification-summary.json'); }
+      catch (_) { return (await staticVerification()).summary || {}; }
+    }
+    const payload = await staticVerification();
+    if (path.startsWith('/api/verification/alerts')) {
+      const rows = (payload.alerts || []).filter(row => !row.readAt);
+      return { rows, total: rows.length, page: 1, pageSize: rows.length };
+    }
+    if (path === '/api/verification/status') return { state: 'snapshot', staticMode: true };
+    const params = new URLSearchParams(path.split('?')[1] || '');
+    const query = (params.get('q') || '').trim().toLowerCase();
+    const filter = params.get('state') || 'all';
+    const rows = (payload.signals || payload.rows || []).filter(row => {
+      if (query && !`${row.code} ${row.name}`.toLowerCase().includes(query)) return false;
+      return filter === 'all' || (filter === 'reviewed' ? row.review?.verified : filter === 'historical' ? row.historical : row.status === filter);
+    }).sort((a,b) => String(b.confirmedAt || '').localeCompare(String(a.confirmedAt || '')) || String(a.id).localeCompare(String(b.id)));
+    const pageSize = Math.max(1, Math.min(100, Number(params.get('pageSize')) || 50));
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+    const page = Math.min(totalPages, Math.max(1, Number(params.get('page')) || 1));
+    return { rows: rows.slice((page-1)*pageSize, page*pageSize), total: rows.length, page, pageSize, totalPages };
+  }
+
+  function staticVerification() {
+    if (!staticVerificationPromise) staticVerificationPromise = apiFile('verification.json').catch(error => { staticVerificationPromise = null; throw error; });
+    return staticVerificationPromise;
+  }
   async function loadStaticArchive(path) {
     staticArchivePromise ||= apiFile('divergence-archive.json');
     const archive = await staticArchivePromise;
@@ -275,6 +308,263 @@
     } finally { button.disabled = false; }
   }
 
+  const bytesText = value => value == null || !Number.isFinite(Number(value)) ? '未取得' : `${(Number(value)/1073741824).toFixed(1)} GB`;
+  const dateText = value => value ? String(value).slice(0,10) : '--';
+  const localNowText = () => new Date().toLocaleString('zh-CN', {hour12:false,timeZone:'Asia/Shanghai'});
+  const verificationStates = { pending:'跟踪中', complete:'阶段完成', pending_data:'等待数据' };
+  const pendingReasons = { confirmation_close_revised:'确认日收盘口径修订，暂停新增核验',daily_price_revision:'已存日K价格修订，暂停新增核验',daily_series_gap:'新旧日K不重叠，等待连续数据',missing_daily_bars:'缺少同口径日线',missing_closed_daily_bars:'缺少完整日线',daily_data_stale_or_no_new_security_session:'日线偏旧或暂无新的个股交易日' };
+  const verificationMessage = (message, error = false) => { const node = $('#verificationStatus'); node.textContent = message; node.classList.toggle('error', error); };
+  const verifiedRows = () => state.verificationResult?.rows || [];
+
+  async function loadCompute() {
+    if (state.computeLoading) return;
+    state.computeLoading = true;
+    state.computeLastLoad = Date.now();
+    try {
+      const data = await api('/api/compute');
+      const hardware = data.hardware || {}, system = data.system || {}, process = data.process || {}, gpu = data.gpu || {}, execution = data.execution || {};
+      const performance = data.performance || data.lastPerformance || data.lastScan || execution.performance || {};
+      const config = data.config || execution.config || {};
+      if (!state.computeDirty) { $('#computeBackend').value = config.backend || execution.requestedBackend || 'auto'; $('#computeWorkers').value = config.workers ?? ''; }
+      const usedGpu = performance.actualGpuUsed === true || execution.actualGpuUsed === true;
+      const backend = performance.backend || execution.backend || '未记录';
+      const executionLabel = performance.backend ? (usedGpu ? `${backend} · GPU 已使用` : `${backend} · CPU 执行`) : `尚无执行记录 · 推荐 ${backend}`;
+      const memoryLoad = Number(system.memoryLoadPercent);
+      const cards = [
+        ['CPU', hardware.cpuName || '未取得型号', `${comma(hardware.logicalCores)} 个逻辑核心${data.cpu?.numbaAvailable ? ' · Numba 可用' : ''}`],
+        ['系统可用内存', bytesText(system.availableMemoryBytes), `总量 ${bytesText(hardware.totalMemoryBytes)} · 进程占用 ${bytesText(process.rssBytes)}`],
+        ['显卡', gpu.name || (gpu.available ? '检测到设备' : '未检测到可用设备'), `显存 ${bytesText(gpu.freeMemoryBytes)} / ${bytesText(gpu.totalMemoryBytes)} · ${gpu.kernelTested ? '内核已测试' : '内核未测试'}`],
+        ['实际计算后端', executionLabel, `并发 ${comma(performance.workers || execution.recommendedWorkers)} · 每批 ${comma(execution.batchSize)} · 在途上限 ${comma(execution.maxInflight)}`]
+      ];
+      $('#computeGrid').innerHTML = cards.map(([label,value,note], index) => `<div class="compute-card"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b><small>${escapeHtml(note)}</small>${index === 1 && Number.isFinite(memoryLoad) ? `<div class="resource-meter" role="meter" aria-label="系统内存使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0,Math.min(100,memoryLoad))}"><i style="width:${Math.max(0,Math.min(100,memoryLoad))}%"></i></div><small>已用 ${fmt(memoryLoad,1)}%</small>` : ''}</div>`).join('');
+      const seconds = performance.elapsedSeconds;
+      $('#computeExecution').innerHTML = [
+        ['本次 / 最近耗时', seconds == null ? '尚无执行记录' : `${fmt(seconds,2)} 秒`],
+        ['缓存命中 / 未命中', `${comma(performance.cacheHits)} / ${comma(performance.cacheMisses)}`],
+        ['内存预留', bytesText(execution.memoryReserveBytes)],
+        ['实际 GPU 参与', usedGpu ? '是' : '否']
+      ].map(([key,value]) => `<span class="header-tag">${escapeHtml(key)} <b>${escapeHtml(value)}</b></span>`).join('') + `<span class="execution-note">${escapeHtml(gpu.reason || '设备可用性与本次实际计算分别记录。')}${window.MACDGP_STATIC ? ' 此处为导出时资源快照，不是当前电脑状态。' : ''}</span>`;
+      const observed = data.observedAt || data.updatedAt;
+      $('#computeMeta').textContent = `${window.MACDGP_STATIC ? '静态资源快照' : '本机资源'} · ${observed ? '更新 '+timeText(observed) : window.MACDGP_STATIC ? '导出时间未记录' : '读取于 '+localNowText()} · 显卡检测成功不等于扫描已使用 GPU`;
+      if (data.benchmark) renderBenchmark(data.benchmark);
+      state.computeLastLoad = Date.now();
+    } catch (error) {
+      $('#computeMeta').textContent = window.MACDGP_STATIC ? '静态网页未包含资源快照；电脑端可读取本机 CPU、内存和显卡。' : `资源状态暂不可读：${error.message}`;
+      if (!state.computeLastLoad) $('#computeGrid').innerHTML = '<div class="empty-note">当前没有可展示的资源数据。</div>';
+    } finally { state.computeLoading = false; }
+  }
+
+  async function saveComputeConfig() {
+    const button = $('#saveCompute'), output = $('#computeConfigStatus');
+    const rawWorkers = $('#computeWorkers').value.trim();
+    const workers = rawWorkers ? Number(rawWorkers) : null;
+    if (workers != null && (!Number.isInteger(workers) || workers < 1 || workers > 8)) { output.textContent = '并发数需为 1–8 的整数，或留空自动选择。'; return; }
+    button.disabled = true;
+    try {
+      const result = await api('/api/compute/config', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({backend:$('#computeBackend').value,workers})});
+      state.computeDirty = false;
+      output.textContent = result.message || result.reason || (result.saved ? '计算设置已保存，后续扫描使用此配置；真实后端以执行记录为准。' : '计算设置未保存。');
+      await loadCompute();
+    } catch (error) { output.textContent = `设置未保存：${error.message}`; }
+    finally { button.disabled = false; }
+  }
+
+  function renderBenchmark(data) {
+    state.benchmarkActive = data.state === 'running' || data.state === 'queued';
+    $('#benchmarkCompute').disabled = Boolean(window.MACDGP_STATIC || state.benchmarkActive);
+    $('#saveCompute').disabled = Boolean(window.MACDGP_STATIC || state.benchmarkActive);
+    const result = data.result || data;
+    const equality = result.sameValues ?? result.equivalent ?? result.passed ?? result.parityPassed;
+    const seconds = result.elapsedSeconds ?? data.elapsedSeconds;
+    $('#computeBenchmark').textContent = state.benchmarkActive ? '正在后台验证 CPU / GPU 同值和实际耗时；完成前不改变计算标签。' : data.state === 'idle' ? '尚未执行显卡验证与测速。' : `显卡验证：${equality === true ? '同值核对通过' : equality === false ? '同值核对未通过' : data.state === 'error' ? '失败' : 'GPU 同值未验证'} · 总耗时 ${seconds == null ? '未记录' : fmt(seconds,3)+' 秒'}${result.cpuSeconds == null ? '' : ' · CPU '+fmt(result.cpuSeconds,4)+' 秒'}${result.gpuSeconds == null ? '' : ' · GPU '+fmt(result.gpuSeconds,4)+' 秒'}${result.gpuSpeedup == null ? '' : ' · GPU相对速度 '+fmt(result.gpuSpeedup,2)+'×'}${result.backend ? ' · 本批较快后端 '+result.backend : ''}${result.error || data.error || result.reason ? ' · '+(result.error || data.error || result.reason) : ''}`;
+  }
+
+  async function pollBenchmark() {
+    if (state.benchmarkPending || window.MACDGP_STATIC) return;
+    state.benchmarkPending = true;
+    try { renderBenchmark(await api('/api/compute/benchmark/status')); }
+    catch (error) { $('#computeBenchmark').textContent = `测速状态暂不可读：${error.message}`; }
+    finally { state.benchmarkPending = false; }
+  }
+
+  async function benchmarkCompute() {
+    if (state.benchmarkActive) return;
+    $('#benchmarkCompute').disabled = true;
+    try { const result = await api('/api/compute/benchmark', {method:'POST'}); renderBenchmark(result); await pollBenchmark(); }
+    catch (error) { $('#computeBenchmark').textContent = `显卡验证未启动：${error.message}`; $('#benchmarkCompute').disabled = false; }
+  }
+
+  async function loadVerification({ silent = false } = {}) {
+    const request = ++state.verificationRequest;
+    state.verificationLastLoad = Date.now();
+    let loaded = false;
+    state.verificationLoading = true;
+    $('#downloadVerification').disabled = true;
+    if (!silent) verificationMessage(window.MACDGP_STATIC ? '读取导出的核验快照…' : '读取核验记录…');
+    const params = new URLSearchParams({ page:state.verificationPage, pageSize:state.verificationPageSize, q:state.verificationQuery, state:state.verificationFilter });
+    try {
+      const results = await Promise.allSettled([
+        api('/api/verification?' + params), api('/api/verification/summary'),
+        api('/api/verification/alerts?unread=true'), api('/api/verification/status')
+      ]);
+      if (request !== state.verificationRequest) return;
+      if (results[0].status !== 'fulfilled') throw results[0].reason;
+      if (results[0].value.total && !results[0].value.rows.length && state.verificationPage > results[0].value.totalPages) { state.verificationPage = results[0].value.totalPages; return loadVerification({silent}); }
+      state.verificationResult = results[0].value;
+      state.verificationResult.filters = {q:state.verificationQuery,state:state.verificationFilter};
+      loaded = true;
+      state.verificationPage = results[0].value.page;
+      if (results[1].status === 'fulfilled') state.verificationSummary = results[1].value;
+      if (results[2].status === 'fulfilled') { state.verificationAlerts = results[2].value.rows || []; handleAlertNotifications(state.verificationAlerts); }
+      renderVerification(); renderVerificationSummary(); renderVerificationAlerts();
+      const status = results[3].status === 'fulfilled' ? results[3].value : {};
+      state.replayActive = status.state === 'running' || status.state === 'queued';
+      $('#replayVerification').disabled = Boolean(window.MACDGP_STATIC || state.replayActive || state.verificationBusy);
+      if (state.replayActive) verificationMessage(`历史缓存回填中 ${comma(status.done || status.processed || 0)} / ${comma(status.total || 0)}；回填完成后自动读取记录。`);
+      else if (status.state === 'error' || status.state === 'interrupted') verificationMessage(`历史回填未完成：${status.error || status.reason || '任务中断'}。已有核验记录保留。`, true);
+      else verificationMessage(window.MACDGP_STATIC ? '静态模式：显示导出时的核验记录；回填、备注保存和提醒已读操作请使用电脑端。' : `核验记录已更新 ${localNowText()}。阶段天数从确认后下一根完整交易日累计；等待数据时不补算。`);
+      state.verificationLastLoad = Date.now();
+    } catch (error) {
+      if (request !== state.verificationRequest) return;
+      verificationMessage(window.MACDGP_STATIC ? '静态网页未包含核验快照；请使用电脑端生成核验记录后重新导出网页。' : `核验记录读取失败：${error.message}`, !window.MACDGP_STATIC);
+      if (!state.verificationResult) $('#verificationRows').innerHTML = '<tr><td colspan="7" class="loading-cell">暂无可展示的核验记录。</td></tr>';
+    } finally {
+      if (request === state.verificationRequest) { state.verificationLoading = false; $('#downloadVerification').disabled = !loaded || !state.verificationResult?.total; }
+    }
+  }
+
+  function renderVerificationSummary() {
+    const data = state.verificationSummary || {};
+    const values = [['跟踪记录',data.total],['跟踪中 / 待数据',`${comma(data.pending)} / ${comma(data.pendingData)}`],['阶段完成 / 人工复核',`${comma(data.complete)} / ${comma(data.reviewed)}`],['历史回填 / 未读提醒',`${comma(data.historical)} / ${comma(data.unreadAlerts)}`]];
+    $('#verificationMetrics').innerHTML = values.map(([label,value]) => `<div class="verification-metric"><span>${label}</span><b>${typeof value === 'string' ? value : comma(value)}</b></div>`).join('');
+    const scope = window.MACDGP_STATIC && data.snapshotRows != null ? `静态仅最近 ${comma(data.snapshotRows)} 条；完整 ${comma(data.total)} 条请在电脑端查看 · ` : '';
+    $('#verificationMeta').textContent = `${scope}记录截至 ${timeText(data.asOf)} · 阶段 ${(data.stageDays || [1,3,5,10,20]).join(' / ')} 个实际交易日 · 顶背离复核下行，底背离复核上行`;
+    const badge = $('#verificationBadge'); badge.textContent = comma(data.unreadAlerts); badge.hidden = !data.unreadAlerts;
+  }
+
+  function renderVerification() {
+    const result = state.verificationResult;
+    if (!result) return;
+    $('#verificationPageText').textContent = result.total ? `第 ${comma((result.page-1)*result.pageSize+1)}–${comma((result.page-1)*result.pageSize+result.rows.length)} 条 / 共 ${comma(result.total)} 条` : '没有符合条件的核验记录';
+    $('#prevVerificationPage').disabled = result.page <= 1 || state.verificationLoading;
+    $('#nextVerificationPage').disabled = result.page*result.pageSize >= result.total || state.verificationLoading;
+    $('#verificationRows').innerHTML = result.rows.length ? result.rows.map(row => {
+      const id = escapeHtml(row.id), open = state.verificationExpanded.has(row.id);
+      const label = verificationStates[row.status] || row.status || '未知';
+      return `<tr><td><button class="stock-link" data-code="${escapeHtml(row.code)}">${escapeHtml(row.code)} ${escapeHtml(row.name || '')}</button><small>${row.kind === 'top' ? '顶背离 · 下行复核' : '底背离 · 上行复核'}</small></td><td>${escapeHtml(dateText(row.confirmedAt))}<small>首次 ${escapeHtml(timeText(row.firstRecordedAt))}</small></td><td>${escapeHtml(row.dataAsOf || '--')}<small>${row.pendingData ? escapeHtml(pendingReasons[row.pendingReason] || row.pendingReason || '待完整日线数据') : '完整日线'}</small></td><td><span class="verify-days">${comma(row.actualElapsedDays)}</span> 个交易日</td><td>${row.nextStageDays == null ? '全部阶段完成' : `${row.nextStageDays} 日阶段`}<small>${row.nextStageDays == null ? '' : `还需 ${comma(row.remainingDays)} 个实际交易日`}</small></td><td><span class="badge ${row.pendingData ? 'pending' : row.status === 'complete' ? 'watch' : 'blue'}">${escapeHtml(label)}</span><small>${row.historical ? '历史回填' : '持续跟踪'}${row.review?.verified ? ' · 已人工复核' : ''}${row.boundaryBreachedAt ? ' · 价格已越界' : ''}</small></td><td><button class="button detail-toggle" data-detail="${id}" aria-expanded="${open}" aria-controls="verification-detail-${id}">${open ? '收起' : '展开'}</button></td></tr>${open ? verificationDetail(row) : ''}`;
+    }).join('') : '<tr><td colspan="7" class="loading-cell">没有符合筛选条件的核验记录。</td></tr>';
+    $('#prevVerificationPage').disabled = result.page <= 1;
+    $('#nextVerificationPage').disabled = result.page*result.pageSize >= result.total;
+  }
+
+  function verificationDetail(row) {
+    const id = escapeHtml(row.id);
+    const review = state.verificationDrafts.get(row.id) || row.review || {};
+    const stages = (row.stages || []).map(stage => {
+      const complete = stage.status === 'complete';
+      const directional = stage.directionalReturn;
+      const direction = !complete ? '等待数据' : directional == null ? '未知' : directional > 0 ? '符合背离方向' : directional < 0 ? '与背离方向相反' : '收盘持平';
+      return `<tr><td>${stage.days} 日</td><td>${complete ? '已完成' : `待 ${comma(stage.remainingDays)} 个交易日`}</td><td>${escapeHtml(dateText(stage.targetDate))}</td><td>${fmt(stage.close)}</td><td class="${stage.rawReturn > 0 ? 'change-up' : stage.rawReturn < 0 ? 'change-down' : ''}">${pct(stage.rawReturn)}</td><td>${escapeHtml(direction)}<small>方向调整 ${pct(directional)}</small></td><td>${stage.boundaryBreachedAt ? escapeHtml(dateText(stage.boundaryBreachedAt)) : complete ? '阶段内未越界' : '--'}</td></tr>`;
+    }).join('');
+    return `<tr class="verification-detail-row" id="verification-detail-${id}"><td colspan="7"><div class="verification-detail"><div><div class="verification-detail-meta"><span>确认日基准收盘 <b>${fmt(row.baselineClose)}</b>（${escapeHtml(dateText(row.baselineAt))}）</span><span>价格边界 <b>${fmt(row.boundaryPrice)}</b></span><span>最近核验 ${escapeHtml(timeText(row.lastCheckedAt))}</span><span>算法 ${escapeHtml(row.algorithmVersion || '--')}</span></div><div class="table-wrap"><table class="verification-stage-table"><thead><tr><th>阶段</th><th>实际天数状态</th><th>阶段交易日</th><th>收盘价</th><th>收盘涨跌</th><th>方向复核</th><th>越界日期</th></tr></thead><tbody>${stages || '<tr><td colspan="7">暂无阶段记录。</td></tr>'}</tbody></table></div><p class="verification-note">收盘变化相对确认日收盘；顶背离的方向调整值为涨跌幅取反，底背离为原涨跌幅。记录用于复核观察，不自动判定课程通过。</p><button class="button" data-code="${escapeHtml(row.code)}">打开 K 线与 MACD</button></div><form class="verification-review" data-review-form="${id}"><label for="review-note-${id}">人工复核备注</label><textarea id="review-note-${id}" name="note" maxlength="4000" ${window.MACDGP_STATIC ? 'disabled' : ''}>${escapeHtml(review.note || '')}</textarea><label class="review-check"><input type="checkbox" name="verified" ${review.verified ? 'checked' : ''} ${window.MACDGP_STATIC ? 'disabled' : ''}>已人工核对本条记录</label><button class="button primary" type="submit" ${window.MACDGP_STATIC ? 'disabled' : ''}>保存复核</button><p>保存于 ${escapeHtml(timeText(row.review?.reviewedAt))}。人工复核与各阶段数值分别保留。</p><div role="status" class="review-status"></div></form></div></td></tr>`;
+  }
+
+  function renderVerificationAlerts() {
+    const rows = state.verificationAlerts;
+    $('#verificationAlerts').innerHTML = rows.length ? rows.map(alert => `<div class="verification-alert ${alert.readAt ? '' : 'unread'}"><div><b>${escapeHtml(alert.code || '')} ${escapeHtml(alert.name || '')} · ${alert.type === 'stage_complete' ? `${alert.days} 日阶段完成` : '新确认背离'}</b><p>${escapeHtml(alert.message || '')}</p><small>${escapeHtml(timeText(alert.createdAt))}${alert.historical || alert.payload?.historical ? ' · 历史回填' : ''}</small></div><div class="verification-actions"><button class="button" data-alert-stock="${escapeHtml(alert.code || '')}">查看个股</button><button class="button" data-alert-ack="${escapeHtml(alert.id)}" ${window.MACDGP_STATIC ? 'disabled' : ''}>标为已读</button></div></div>`).join('') : '<div class="empty-note">暂无未读提醒。新确认事件及后续阶段完成会在此记录。</div>';
+  }
+
+  function handleAlertNotifications(alerts) {
+    for (const alert of alerts) {
+      const known = state.knownAlertIds.has(alert.id);
+      state.knownAlertIds.add(alert.id);
+      if (known || !state.alertBaseline || !state.notificationEnabled || window.MACDGP_STATIC || alert.historical || alert.payload?.historical || alert.readAt || new Date(alert.createdAt).getTime() < state.notificationsEnabledAt || Notification.permission !== 'granted') continue;
+      if (!['new_signal','stage_complete'].includes(alert.type)) continue;
+      const notification = new Notification(`${alert.code} ${alert.name || ''} · 背离核验`, { body:alert.message || (alert.type === 'stage_complete' ? `${alert.days} 日阶段完成` : '新确认背离'), tag:`macdgp-${alert.id}` });
+      notification.onclick = () => { window.focus(); switchTab('verification'); notification.close(); };
+    }
+    state.alertBaseline = true;
+  }
+
+  async function enableNotifications() {
+    if (window.MACDGP_STATIC) return;
+    if (!('Notification' in window)) { $('#notificationStatus').textContent = '当前浏览器不支持系统通知；页内提醒仍可使用。'; return; }
+    let permission;
+    try { permission = await Notification.requestPermission(); }
+    catch (error) { $('#notificationStatus').textContent = `系统通知未启用：${error.message}。页内提醒仍可使用。`; return; }
+    state.notificationEnabled = permission === 'granted';
+    state.notificationsEnabledAt = Date.now();
+    $('#notificationStatus').textContent = state.notificationEnabled ? '本次打开期间已启用系统通知。仅新到提醒会通知，已加载记录和历史回填不弹出。' : '未获系统通知授权；继续使用页内提醒。';
+    $('#enableNotifications').textContent = state.notificationEnabled ? '系统通知已启用' : '重新启用系统通知';
+  }
+
+  async function saveVerificationReview(form) {
+    const button = form.querySelector('button[type="submit"]'), output = form.querySelector('.review-status');
+    button.disabled = true;
+    try {
+      const row = await api(`/api/verification/${encodeURIComponent(form.dataset.reviewForm)}/review`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ note:form.elements.note.value, verified:form.elements.verified.checked }) });
+      const index = verifiedRows().findIndex(item => item.id === row.id); if (index >= 0) state.verificationResult.rows[index] = row;
+      state.verificationDrafts.delete(row.id);
+      output.textContent = '复核已保存';
+      state.verificationSummary = await api('/api/verification/summary'); renderVerificationSummary();
+    } catch (error) { output.textContent = `保存失败：${error.message}`; }
+    finally { button.disabled = false; }
+  }
+
+  async function acknowledgeVerificationAlert(button) {
+    button.disabled = true;
+    try { await api(`/api/verification/alerts/${encodeURIComponent(button.dataset.alertAck)}/ack`, { method:'POST' }); await loadVerification({silent:true}); }
+    catch (error) { verificationMessage(`提醒未标记：${error.message}`, true); button.disabled = false; }
+  }
+
+  async function replayVerification() {
+    if (state.verificationBusy || state.replayActive) return;
+    state.verificationBusy = true; $('#replayVerification').disabled = true;
+    try { const response = await api('/api/verification/replay', {method:'POST'}); state.replayActive = response.state === 'running' || response.state === 'queued'; verificationMessage(response.message || response.reason || '本机历史缓存回填已启动；页面将自动读取进度。'); await loadVerification({silent:true}); }
+    catch (error) { verificationMessage(`历史缓存回填未启动：${error.message}`, true); }
+    finally { state.verificationBusy = false; $('#replayVerification').disabled = Boolean(window.MACDGP_STATIC || state.replayActive); }
+  }
+
+  function downloadText(text, filename, type = 'text/csv;charset=utf-8') {
+    const url = URL.createObjectURL(new Blob(['\ufeff',text], {type}));
+    const link = document.createElement('a'); link.href = url; link.download = filename; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function exportVerification() {
+    if (state.verificationLoading || !state.verificationResult?.total) return;
+    const button = $('#downloadVerification'); button.disabled = true;
+    const params = new URLSearchParams(state.verificationResult.filters || {q:state.verificationQuery,state:state.verificationFilter});
+    try {
+      if (window.MACDGP_STATIC) {
+        const payload = await loadStaticVerification('/api/verification?' + params + '&pageSize=100&page=1');
+        const all = await staticVerification();
+        const selected = new Set();
+        for (let page = 1; page <= payload.totalPages; page++) { const result = await loadStaticVerification('/api/verification?' + params + `&pageSize=100&page=${page}`); result.rows.forEach(row => selected.add(row.id)); }
+        const rows = (all.signals || all.rows || []).filter(row => selected.has(row.id));
+        const columns = ['id','code','name','kind','confirmedAt','firstRecordedAt','dataAsOf','actualElapsedDays','nextStageDays','status','historical'];
+        const stageColumns = [1,3,5,10,20].flatMap(days => ['status','targetDate','close','rawReturn','directionalReturn','boundaryBreachedAt'].map(key => `day${days}_${key}`));
+        const csv = [columns.concat(stageColumns,['reviewVerified','reviewNote']), ...rows.map(row => columns.map(key => row[key] ?? '').concat([1,3,5,10,20].flatMap(days => { const stage = row.stages?.find(item => item.days === days) || {}; return ['status','targetDate','close','rawReturn','directionalReturn','boundaryBreachedAt'].map(key => stage[key] ?? ''); }),[row.review?.verified || false,row.review?.note || '']))].map(row => row.map(value => `"${String(value).replaceAll('"','""')}"`).join(',')).join('\r\n');
+        downloadText(csv,'MACD核验记录_静态筛选.csv');
+      } else {
+        const response = await fetch('/api/verification/export.csv?' + params, {cache:'no-store'});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        downloadText(await response.text(),'MACD核验记录_筛选.csv');
+      }
+      verificationMessage(`已导出当前筛选的全部 ${comma(state.verificationResult.total)} 条核验记录。`);
+    } catch (error) { verificationMessage(`导出失败：${error.message}`, true); }
+    finally { button.disabled = false; }
+  }
+
+  async function pollExtensions() {
+    if (window.MACDGP_STATIC || document.hidden || state.stopped || state.extensionPolling) return;
+    state.extensionPolling = true;
+    try {
+      if (state.tab === 'data' && Date.now()-state.computeLastLoad >= 10000) await loadCompute();
+      if (state.tab === 'data' && state.benchmarkActive) await pollBenchmark();
+      if (state.tab === 'verification' && !state.verificationLoading && !state.verificationBusy && !$('#verificationRows').contains(document.activeElement) && Date.now()-state.verificationLastLoad >= 10000) await loadVerification({silent:true});
+    } finally { state.extensionPolling = false; }
+  }
+
   function renderQuality(status) {
     if (!state.snapshot) return;
     const meta = state.snapshot.meta;
@@ -310,7 +600,13 @@
     $('#monitorErrors').innerHTML = [quoteErrors, refreshError].filter(Boolean).join('<br>');
   }
 
-  async function loadSnapshot() {
+  let snapshotPending;
+  function loadSnapshot() {
+    if (!snapshotPending) snapshotPending = readSnapshot().finally(() => { snapshotPending = null; });
+    return snapshotPending;
+  }
+
+  async function readSnapshot() {
     const snapshot = await api('/api/snapshot');
     state.snapshot = snapshot;
     state.rows = snapshot.stocks;
@@ -321,24 +617,30 @@
 
   let latestFinishedAt = null;
   let latestDailyRefreshAt = null;
+  let statusPending = false;
+  let statusInitialized = false;
   async function pollStatus() {
-    if (state.stopped) return;
+    if (state.stopped || statusPending || document.hidden) return;
+    statusPending = true;
     try {
       const status = await api('/api/status');
       setLiveStatus(status);
       if (state.snapshot) renderQuality(status);
+      let snapshotChanged = false;
       if (status.scan?.finishedAt && status.scan.finishedAt !== latestFinishedAt && status.scan.state !== 'running') {
         latestFinishedAt = status.scan.finishedAt;
-        await loadSnapshot();
+        snapshotChanged = statusInitialized;
       }
       if (status.dailyRefresh?.updatedAt && status.dailyRefresh.updatedAt !== latestDailyRefreshAt && status.dailyRefresh.state !== 'running') {
         latestDailyRefreshAt = status.dailyRefresh.updatedAt;
-        await loadSnapshot();
+        snapshotChanged = statusInitialized;
       }
+      statusInitialized = true;
+      if (snapshotChanged) await loadSnapshot();
     } catch (error) {
       $('#liveStatus').classList.add('error');
       $('#liveStatus').innerHTML = `<span class="status-dot"></span>状态读取失败：${escapeHtml(error.message)}`;
-    }
+    } finally { statusPending = false; }
   }
 
   async function refreshNow() {
@@ -414,6 +716,8 @@
     $('#pageTitle').textContent = pageTitles[tab][0];
     $('#pageSubtitle').textContent = pageTitles[tab][1];
     if (tab === 'archive') loadArchive();
+    if (tab === 'verification') loadVerification();
+    if (tab === 'data') { loadCompute(); if (!window.MACDGP_STATIC) pollBenchmark(); }
   }
 
   function destroyCharts() {
@@ -683,6 +987,8 @@
   }
 
   function exportCsv() {
+    if (state.tab === 'verification') return exportVerification();
+    if (state.tab === 'archive') return downloadArchivePage();
     if (!state.snapshot) return;
     const headings = ['代码', '名称', '板块', '日线日期', '最新接口价', '接口涨跌幅', 'DIF', 'DEA', 'MACD柱', '距金叉交易日', '原课0/60范围', 'WINNER状态', '课程阶段'];
     const rows = state.rows.map(row => [row.code, row.name, boardNames[row.board] || row.board, row.date,
@@ -727,6 +1033,34 @@
     $('#nextArchivePage').addEventListener('click', () => { state.archivePage += 1; loadArchive(); });
     $('#downloadArchive').addEventListener('click', downloadArchivePage);
     $('#refreshArchive').addEventListener('click', refreshArchive);
+    $('#verificationSearch').addEventListener('input', event => { state.verificationQuery = event.target.value; state.verificationPage = 1; loadVerification(); });
+    $('#verificationState').addEventListener('change', event => { state.verificationFilter = event.target.value; state.verificationPage = 1; loadVerification(); });
+    $('#prevVerificationPage').addEventListener('click', () => { if (!state.verificationLoading) { state.verificationPage = Math.max(1,state.verificationPage-1); loadVerification(); } });
+    $('#nextVerificationPage').addEventListener('click', () => { if (!state.verificationLoading) { state.verificationPage += 1; loadVerification(); } });
+    $('#refreshVerification').addEventListener('click', () => loadVerification());
+    $('#replayVerification').addEventListener('click', replayVerification);
+    $('#downloadVerification').addEventListener('click', exportVerification);
+    $('#enableNotifications').addEventListener('click', enableNotifications);
+    $('#refreshCompute').addEventListener('click', loadCompute);
+    $('#computeBackend').addEventListener('change', () => { state.computeDirty = true; });
+    $('#computeWorkers').addEventListener('input', () => { state.computeDirty = true; });
+    $('#saveCompute').addEventListener('click', saveComputeConfig);
+    $('#benchmarkCompute').addEventListener('click', benchmarkCompute);
+    $('#verificationRows').addEventListener('click', event => {
+      const stock = event.target.closest('[data-code]'); if (stock) { openStock(stock.dataset.code); return; }
+      const detail = event.target.closest('[data-detail]'); if (!detail) return;
+      if (state.verificationExpanded.has(detail.dataset.detail)) state.verificationExpanded.delete(detail.dataset.detail);
+      else state.verificationExpanded.add(detail.dataset.detail);
+      renderVerification();
+    });
+    $('#verificationRows').addEventListener('submit', event => { const form = event.target.closest('[data-review-form]'); if (form) { event.preventDefault(); saveVerificationReview(form); } });
+    $('#verificationRows').addEventListener('input', event => { const form = event.target.closest('[data-review-form]'); if (form) state.verificationDrafts.set(form.dataset.reviewForm,{note:form.elements.note.value,verified:form.elements.verified.checked}); });
+    $('#verificationRows').addEventListener('change', event => { const form = event.target.closest('[data-review-form]'); if (form) state.verificationDrafts.set(form.dataset.reviewForm,{note:form.elements.note.value,verified:form.elements.verified.checked}); });
+    $('#verificationAlerts').addEventListener('click', event => {
+      const ack = event.target.closest('[data-alert-ack]'); if (ack) { acknowledgeVerificationAlert(ack); return; }
+      const stock = event.target.closest('[data-alert-stock]'); if (stock) openStock(stock.dataset.alertStock);
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollStatus(); pollExtensions(); } });
     document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('.period-button').forEach(item => item.classList.toggle('active', item === button));
       loadChart(button.dataset.period, true);
@@ -739,12 +1073,14 @@
     if (window.MACDGP_STATIC) {
       $('#liveStatus').textContent = '在线历史快照 · 非实时';
       $('#pageSubtitle').textContent = `历史研究快照，截至 ${state.snapshot.meta.asOf}；实时行情请使用电脑端。`;
-      for (const id of ['refreshNow', 'refreshMonitor', 'refreshDaily', 'saveStorageDirectory', 'stopMonitor', 'refreshChart','refreshArchive']) {
+      for (const id of ['refreshNow', 'refreshMonitor', 'refreshDaily', 'saveStorageDirectory', 'stopMonitor', 'refreshChart','refreshArchive','replayVerification','enableNotifications','saveCompute','benchmarkCompute']) {
         $(`#${id}`).disabled = true;
         $(`#${id}`).title = '在线历史快照；电脑端提供此操作';
       }
       $('#storageDirectory').disabled = true;
-    } else window.setInterval(pollStatus, 3000);
+      $('#computeBackend').disabled = true; $('#computeWorkers').disabled = true;
+      $('#notificationStatus').textContent = '静态模式只展示导出时提醒；系统通知和已读操作请使用电脑端。';
+    } else { window.setInterval(pollStatus, 3000); window.setInterval(pollExtensions, 3000); }
     window.setInterval(() => {
       if (!window.MACDGP_STATIC && !state.stopped && $('#stockDialog').open && !state.chartPending) loadChart(state.period, false);
     }, 60000);

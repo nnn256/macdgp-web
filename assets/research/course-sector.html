@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>板块共振与个股归属 · 课程策略工作台</title><link rel="stylesheet" href="course-sector.css?v=1"><script src="course-sector.js?v=1" defer></script><link rel="stylesheet" href="course-research-ui.css?v=20261213-ui1"></head>
+<body class="sector-page" data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+<nav aria-label="研究导航"><a href="/">课程策略工作台</a><span aria-hidden="true">/</span><span aria-current="page">板块共振</span></nav>
+<header><div><h1>PCB 板块共振</h1><p>PCB 概念指数、电子元件行业指数与美股 PCB 同业</p></div><span class="sector-badge" id="sector-state" role="status">等待读取</span></header>
+<section class="sector-band" aria-labelledby="sector-time"><div class="sector-heading"><h2 id="sector-time">行情证据</h2><span id="sector-mode"></span></div><p id="sector-clock" role="status">正在读取行情…</p>
+<div id="sector-legs" class="sector-legs"></div><p id="sector-feed" class="sector-note"></p></section>
+<section class="sector-band" aria-labelledby="sector-related-title"><div class="sector-heading"><h2 id="sector-related-title">个股关联板块</h2><span id="sector-coverage"></span></div>
+<form id="sector-search"><label for="sector-query">股票代码或名称</label><div><input id="sector-query" type="search" maxlength="32" placeholder="例如：002579 或中京电子" autocomplete="off" required><button type="submit">查询</button></div></form>
+<div id="sector-matches" aria-label="搜索匹配"></div><div id="sector-related" aria-live="polite"></div></section>
+<section class="sector-band" aria-labelledby="sector-history-title"><div class="sector-heading"><h2 id="sector-history-title">近 20 个交易日</h2><span>按当日 A 股收盘回看</span></div><div class="sector-scroll"><table><thead><tr><th>交易日</th><th>PCB 概念</th><th>元件行业</th><th>外围同业</th><th>状态</th></tr></thead><tbody id="sector-history"></tbody></table></div></section>
+<details class="sector-method"><summary>判断口径与数据来源</summary><p>境内两项相对上一交易日收盘，方向门槛各为 ±0.50%；外围使用 TTM Technologies（TTMI）最近两个已收盘美股交易日的收盘变动，门槛 ±1.00%。TTM 是一家 PCB 厂商，不能代表全部海外同业。</p><p>三项均过同侧门槛才记为共振；同时有过正、负门槛的项记为分化；其余为未共振。缺源、过期或无法对齐记为待核。盘中使用同一已结束的五分钟时点，午休及收盘分别标注。所有显示时刻均为北京时间，美股交易日按纽约当地日期。</p><p>概念成分和行业路径来自通达信最新本机归档，仅表示名册关系；历史回看不回填个股当时的板块归属。阈值为研究设定，未验证盈利能力，不改变课程 WINNER 或图形条件。</p>
+<p><a href="https://q.10jqka.com.cn/thshy/detail/code/881270/" target="_blank" rel="noopener">同花顺「元件」指数</a> · <a href="https://www.ttm.com/en" target="_blank" rel="noopener">TTM Technologies 官网</a></p></details>
+</main></body></html>

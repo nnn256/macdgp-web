@@ -1,0 +1,11 @@
+.daily-band{margin:20px 0;padding:16px 0;border-top:1px solid #ccdcd9}
+.daily-band h2{margin-bottom:8px}
+.daily-band .batch-metrics{margin-top:10px}
+.daily-status{display:flex;flex-wrap:wrap;gap:10px 28px;margin:20px 0;padding:14px 0;border-block:1px solid #ccdcd9}
+.daily-status>div{flex:1 1 260px;min-width:0}
+.daily-status>div:last-child{flex:0 1 auto}
+.daily-status p{margin:3px 0 0;font-size:12px}
+.daily-signals th[scope=row]{background:#f1f7f6;white-space:normal;font-weight:600;width:26%;min-width:77px}
+.daily-signals .condition{white-space:normal;overflow-wrap:anywhere}
+.daily-signals td.num{font-weight:600}
+@media(max-width:560px){.daily-status{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.daily-band{padding-top:12px}.daily-signals th,.daily-signals td{padding:8px 7px}}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全市场 GPU 重跑与核验</title>
+<style>
+:root{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#243a40;background:#f2f6f6;font-size:15px;line-height:1.8}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;padding:28px;margin:auto}a{color:#176e63}h1{font-size:28px;line-height:1.4;margin:18px 0 8px}h2{font-size:18px;margin:0 0 8px}p{margin:8px 0}small,.muted{color:#62787c}.card{background:white;border:1px solid #d4e0df;border-radius:5px;padding:18px 20px;margin:16px 0;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.metric b{display:block;font-size:27px;line-height:1.5;font-variant-numeric:tabular-nums}.track{height:8px;background:#e4eceb;margin:16px 0 8px;overflow:hidden;border-radius:3px}.track span{display:block;height:100%;background:#176e63;width:0}.warning{border-left:3px solid #9b6621}.error{color:#a82338}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;border-bottom:1px solid #dce5e5;padding:9px;font-size:14px;font-variant-numeric:tabular-nums}button{font:inherit;border:1px solid #b8cbc8;background:white;color:#176e63;padding:5px 12px;cursor:pointer;border-radius:3px}nav{display:flex;gap:22px;flex-wrap:wrap}.card-title{display:flex;justify-content:space-between;gap:20px;align-items:center}.pill{display:inline-block;font-size:13px;color:#176e63;background:#edf6f3;border:1px solid #d4e0df;padding:2px 9px;border-radius:3px}code{font-family:Consolas,monospace}@media(max-width:650px){main{padding:16px}h1{font-size:24px}.card{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.metric b{font-size:23px}.card-title{align-items:flex-start}nav{gap:12px}}
+</style>
+<link rel="stylesheet" href="course-research-ui.css?v=20261213-ui1"></head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+<nav><a href="/">返回实时工作台</a><a href="course-history.html">历史记录查询</a><a href="course-pair-rerun.html">原项目与分支本次重跑进度</a><a href="course-chip-followup.html">上一轮与补核记录</a><a href="course-chip-gpu-report.html" id="full-report" hidden>完整核验报告</a></nav>
+<h1>全市场 GPU 重跑与核验</h1>
+<p>主范围：沪深北全市场。0 / 60 开头仅作课程示例参考，不限制主筛选。</p>
+<p class="muted">本轮固定日线截至 <b id="asof">2026-11-24</b> · 每 3 秒读取计算进度 · 实时报价请返回工作台</p>
+<section class="card" aria-labelledby="progress-title">
+<div class="card-title"><h2 id="progress-title">计算与验证进度</h2><span class="pill" id="phase">正在读取</span></div>
+<div class="grid"><div class="metric">本轮已处理<b id="done">—</b><small id="total">等待运行记录</small></div><div class="metric">实际 GPU 已计算<b id="gpu-count">—</b><small>重新计算筹码与 MACD</small></div><div class="metric">CPU＋逐日参考通过<b id="passed">—</b><small id="days">逐股逐日核验</small></div><div class="metric">差异 / 数据受阻<b id="issues">—</b><small>受阻不算通过或无信号</small></div></div>
+<div class="track" role="progressbar" aria-label="全市场核验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><span id="bar"></span></div>
+<p id="message" role="status" aria-live="polite">等待本轮状态文件。</p><p class="muted" id="freshness">—</p>
+</section>
+<section class="card"><h2>真实计算记录</h2><p id="device">正在读取显卡采样。</p><p id="kernels">核函数次数与 GPU 批次耗时以实际记录为准。</p><p id="counts">核验 25 项筹码特征、MACD、规则掩码、四规则 × 五持有期统计和逐笔序列。</p><p class="muted" id="activity">—</p><p class="muted">GPU 批次计算、原文读取及 CPU 参考核验交替进行，使用率会随阶段变化。批次受显存和可用内存限制；不会用占用率代替计算验证。</p></section>
+<section class="card warning"><h2>本轮验证的含义</h2><p>原文、报价、规则及参数固定；原始通过数据与补核通过数据逐股记录来源版本。所有合格股票从原文重新计算，另外对照 CPU 和独立参考，不复用上一轮统计充当新计算。</p><p>同一历史样本重跑用于计算一致性验证。筹码为历史换手估算，非官方 WINNER；相同最高质量的平台峰不表示唯一峰价已被确认。</p><p id="audit">最终独立对账尚未完成。</p><p id="evidence">历史收益证据等待本轮结束；前瞻盈利尚未验证。</p></section>
+<section class="card"><div class="card-title"><h2>本轮当期观察项</h2><span class="pill" id="candidates-count">计算中</span></div><p class="muted">满足固定日线窗口、获利估算及数据质量门；不等同课程完整入场条件。运行中名单随核验进度增加。</p><div class="scroll"><table><thead><tr><th>代码</th><th>名称</th><th>板块</th><th>获利估算</th><th>输入版本</th><th>历史证据门</th></tr></thead><tbody id="candidates"><tr><td colspan="6">等待本轮结果。</td></tr></tbody></table></div></section>
+<button type="button" id="reload">立即读取最新进度</button>
+</main><script src="course-chip-gpu.js"></script></body></html>

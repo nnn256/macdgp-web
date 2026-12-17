@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全市场漏选观察日报 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-daily.css?v=1">
+  <script src="course-missed-daily-report.js?v=11" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+  <nav aria-label="研究导航"><a id="report-latest-official" href="course-missed-report.html">最新正式日报</a><a id="report-latest-diagnostic" href="course-missed-report.html?mode=diagnostic">最新补核日报</a><a href="course-missed.html">漏选查询</a><a href="course-history.html">历史记录</a><a href="course-continuous.html#minute-title">实时采集</a><a href="course-gpu-daily.html?mode=diagnostic">补核日 GPU</a><a href="course-missed-report-20261125.html">11 月 25 日分段研究归档</a></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 沪深北全市场</p><h1>漏选观察日报</h1></div><span id="report-mode" class="archive-tag">收盘日报</span></header>
+  <p id="report-state" role="status">正在读取已核验日报…</p>
+  <p id="report-progress" class="muted" hidden></p>
+  <p id="report-late-pair" class="evidence-note" hidden></p>
+  <p id="report-recovery" class="muted" hidden></p>
+  <button id="report-retry" type="button" hidden>重新读取</button>
+  <section id="diagnostic-reports" class="daily-band" aria-labelledby="diagnostic-title" hidden>
+    <h2 id="diagnostic-title">补核日报</h2>
+    <ul id="diagnostic-list"></ul>
+  </section>
+  <p id="replay-status" class="muted" hidden></p>
+  <div id="daily-report" hidden>
+    <section class="daily-band" aria-labelledby="coverage-title">
+      <h2 id="coverage-title">收盘覆盖</h2>
+      <p id="report-dates" class="muted"></p>
+      <div id="report-coverage" class="batch-metrics"></div>
+      <p><a href="course-latest.html" id="report-source">本批逐股数据核验</a><span id="report-gpu-divider" hidden> · </span><a id="report-gpu" href="course-gpu-daily.html" hidden>本批 GPU 核算</a> · <a id="report-permalink" href="course-missed-report.html">本期固定链接</a></p>
+    </section>
+    <section class="daily-band" aria-labelledby="signals-title">
+      <h2 id="signals-title">当日六类研究特征</h2>
+      <p id="signal-note"></p>
+      <div class="scroll" tabindex="0" aria-label="当日研究特征计数"><table class="daily-signals"><thead><tr><th scope="col">特征</th><th scope="col">收盘判定</th><th scope="col" class="num">股票数</th></tr></thead><tbody id="report-signals"></tbody></table></div>
+      <p class="evidence-note">本期归档记录的是收盘观察。生成时这些 7 个交易日结果还未闭合，特征出现不等于达到收益目标。</p>
+    </section>
+  </div>
+  <p class="muted">交易日收盘后运行。正式日报要求逐股和独立收盘报价覆盖均达到 97% 并通过对账。</p>
+  <noscript><p>日报需要 JavaScript。<a href="course-missed-report-20261125.html">查看完整历史分段研究</a></p></noscript>
+</main></body>
+</html>

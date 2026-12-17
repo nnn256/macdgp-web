@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全市场日线核算 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-latest.css?v=1">
+  <link rel="stylesheet" href="course-close-audit.css?v=1">
+  <script src="course-close-audit.js?v=1" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航"><a href="/">实时工作台</a><a href="course-continuous.html">实时研究监控</a><a href="course-latest.html">已发布训练</a><span aria-current="page">全市场日线核算</span></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 沪深北 A 股</p><h1>全市场日线核算</h1></div><span class="archive-tag" id="batch" role="status">读取收盘档案…</span></header>
+  <p id="error" class="error" role="alert" hidden></p>
+  <div id="audit" hidden>
+    <section aria-labelledby="coverage-title">
+      <h2 id="coverage-title" class="sr-only">收盘覆盖</h2>
+      <dl id="coverage" class="dates"></dl>
+      <p class="evidence-note" id="decision"></p>
+    </section>
+    <section class="band" aria-labelledby="stocks-title">
+      <div class="section-title"><h2 id="stocks-title">逐股核算</h2><span id="stock-count" class="muted" role="status"></span></div>
+      <div class="filters stock-filters">
+        <label>股票代码或名称<input id="query" type="search" placeholder="如 002579 或 中京电子" autocomplete="off"></label>
+        <label>核算状态<select id="scope"><option value="all">全市场</option><option value="current">日线到截止日</option><option value="stale">日线旧档</option><option value="unavailable">日线无档</option><option value="blocked">训练未到截止日</option><option value="window">当期 MACD 窗口</option><option value="estimate">窗口与 250 日估算区间</option></select></label>
+      </div>
+      <button id="load-stocks" type="button">加载逐股明细</button>
+      <p id="stock-error" class="error" role="alert" hidden></p>
+      <section id="selected-stock" class="stock-detail" aria-labelledby="stock-title" hidden>
+        <h3 id="stock-title"></h3><dl id="stock-fields" class="proof"></dl><p id="stock-reason" class="muted"></p>
+      </section>
+      <table id="stocks" class="stock-coverage close-table" hidden>
+        <thead><tr><th scope="col">股票</th><th scope="col">工作台日线</th><th scope="col">250 日估算</th><th scope="col">训练输入</th></tr></thead>
+        <tbody id="stock-body"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>没有匹配的股票。</p>
+      <div id="pager" class="pager" hidden><button id="previous" type="button">上一页</button><span id="position"></span><button id="next" type="button">下一页</button></div>
+    </section>
+    <section class="band" aria-labelledby="technical-title">
+      <h2 id="technical-title">计算对账</h2><dl id="proof" class="proof"></dl>
+      <p id="snapshot-note" class="muted"></p>
+      <p id="macd-note" class="muted"></p>
+    </section>
+    <section class="band" aria-labelledby="training-title">
+      <h2 id="training-title">补查与复训</h2><dl id="training" class="proof"></dl>
+      <p id="train-note" class="muted"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

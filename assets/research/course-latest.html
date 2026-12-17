@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全市场训练复盘 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-latest.css?v=1">
+  <script src="course-latest.js?v=2" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航">
+    <a href="/">实时工作台</a><a href="course-continuous.html">实时研究监控</a><a href="course-close-audit.html">日线核算</a><a href="course-blocked-training.html">58 只补训档案</a>
+    <a href="course-research-journal.html">研究与手记</a><span aria-current="page">全市场训练复盘</span>
+  </nav>
+  <header class="page-head">
+    <div><p class="eyebrow">课程策略工作台 / 沪深北 A 股</p><h1>全市场训练复盘</h1></div>
+    <span class="archive-tag" id="state" role="status">读取核验结果…</span>
+  </header>
+  <p id="error" class="error" role="alert" hidden></p>
+  <div id="report" hidden>
+    <section aria-labelledby="dates-title" class="snapshot">
+      <h2 id="dates-title" class="sr-only">行情与拟合时间</h2>
+      <dl class="dates" id="dates"></dl>
+      <p id="coverage" class="scope-line"></p>
+      <p id="maturity" class="muted"></p>
+    </section>
+    <section class="band" aria-labelledby="compare-title">
+      <div class="section-title"><h2 id="compare-title">算法历史对照</h2><span class="muted">2026 年 7 月起</span></div>
+      <p id="finding" class="evidence-note"></p>
+      <table class="comparison">
+        <thead><tr><th scope="col">排序模型</th><th scope="col">净收益达 5%</th><th scope="col">同组对照</th><th scope="col">双倍成本<br>净均值</th></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p class="muted">固定训练与历史回放用于比较模型。另用已闭合标签更新截至日模型。双倍成本收益按股去除重叠持仓计算。</p>
+    </section>
+    <section class="band" id="stocks" aria-labelledby="stocks-title">
+      <div class="section-title"><h2 id="stocks-title">逐股覆盖核验</h2><span class="muted" id="stock-state" role="status"></span></div>
+      <div class="filters">
+        <label>股票代码或名称<input type="search" id="query" placeholder="如 002579 或 中京电子" autocomplete="off"></label>
+        <label>数据状态<select id="scope"><option value="exceptions">待补全</option><option value="all">全市场</option><option value="latest">已到截止日</option></select></label>
+      </div>
+      <p id="stock-error" class="error" role="alert" hidden></p>
+      <table class="stock-coverage">
+        <thead><tr><th scope="col">股票</th><th scope="col">最后核验日</th><th scope="col">覆盖状态</th></tr></thead>
+        <tbody id="stocks-body"></tbody>
+      </table>
+      <p id="stock-empty" class="muted" hidden>没有符合条件的股票。</p>
+      <div id="pager" class="pager" hidden><button id="prev" type="button">上一页</button><span id="position"></span><button id="next" type="button">下一页</button></div>
+    </section>
+    <section class="band" aria-labelledby="proof-title">
+      <h2 id="proof-title">计算与数据对账</h2>
+      <dl id="proof" class="proof"></dl>
+      <p class="muted" id="speed"></p>
+      <a id="journal" href="course-research-journal.html">记一条本批次复盘</a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

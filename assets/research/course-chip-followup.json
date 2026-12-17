@@ -1,0 +1,19 @@
+{
+  "asof": "2026-11-24",
+  "updatedAt": "2026-11-25T11:51:28+08:00",
+  "baseline": {
+    "total": 5583,
+    "passed": 5561,
+    "blocked": 22
+  },
+  "followup": {
+    "total": 22,
+    "done": 22,
+    "passed": 10,
+    "blocked": 12,
+    "sourceRecovered": 9,
+    "capacityOnly": 1,
+    "auditPassed": true
+  },
+  "note": "固定日期研究；行情持续轮询，日线策略按完整收盘K线更新。本轮未新增通过历史证据门的股票。"
+}

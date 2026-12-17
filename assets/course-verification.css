@@ -1,0 +1,19 @@
+.course-verification{margin:10px 0 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.course-verification summary{padding:8px 10px;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+.course-verification summary::marker{color:var(--teal)}
+.course-verification summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.course-verification dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid var(--line)}
+.course-verification dl>div{padding:8px 10px;min-width:0}
+.course-verification dl>div:nth-child(odd){border-right:1px solid var(--line)}
+.course-verification dl>div:nth-child(n+3){border-top:1px solid var(--line)}
+.course-verification dt,.course-verification small{font-size:10px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.course-verification dd{margin:3px 0 0;font-size:12px;line-height:1.45}
+.course-verification dd b,.course-verification small{display:block}
+.course-verification dd[data-state="inside"] b,.course-verification dd[data-state="observed"] b{color:var(--teal)}
+.course-verification dd[data-state="missing"] b,.course-verification dd[data-state="mismatch"] b,.course-verification dd[data-state="stale"] b,.course-verification dd[data-state="warmup"] b{color:var(--amber)}
+.course-verification small{margin-top:3px}
+@media(max-width:600px){
+  .course-verification dl{grid-template-columns:minmax(0,1fr)}
+  .course-verification dl>div:nth-child(odd){border-right:0}
+  .course-verification dl>div+div{border-top:1px solid var(--line)}
+}

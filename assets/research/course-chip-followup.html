@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全市场筹码监控</title>
+  <link rel="stylesheet" href="course-chip-daily.css?v=2">
+  <script src="course-chip-daily.js?v=8" defer></script>
+<link rel="stylesheet" href="course-research-ui.css?v=20261213-ui1"></head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航"><a href="/?tab=monitor">实时工作台</a><a href="course-continuous.html">研究监控</a><a href="course-chip-gpu.html">历史 GPU 复算</a></nav>
+  <header class="title"><h1>全市场筹码监控</h1><p id="chip-session" role="status">正在核验最新报价轮次</p></header>
+  <section class="band" aria-labelledby="intraday-title">
+    <h2 id="intraday-title">盘中筹码重估</h2>
+    <dl class="metrics">
+      <div><dt>同轮有效报价</dt><dd id="chip-quotes">—</dd></div>
+      <div><dt>同轮可重估</dt><dd id="chip-available">—</dd></div>
+      <div><dt>最新闭合日线 · 满 250 根</dt><dd id="chip-current-history">—</dd></div>
+    </dl>
+    <p id="chip-round" class="status-line">等待读取行情</p>
+    <p class="muted">按报价重估已闭合日线的成交成本；不纳入盘中新成交量。行情时间为本机接收口径，估算与供应商 WINNER 分列。</p>
+  </section>
+  <section class="band" aria-labelledby="daily-title">
+    <h2 id="daily-title">收盘日线与成本模型</h2>
+    <dl class="facts">
+      <div><dt>闭合日线刷新</dt><dd id="chip-daily">等待读取</dd></div>
+      <div><dt>250 日成本模型</dt><dd id="chip-build">等待读取</dd></div>
+    </dl>
+  </section>
+  <section class="band" aria-labelledby="research-title">
+    <h2 id="research-title">每日收盘研究核验</h2>
+    <dl class="facts">
+      <div><dt>最新任务</dt><dd id="chip-job">等待读取</dd></div>
+      <div><dt>最后核验发布</dt><dd id="chip-published">等待读取</dd></div>
+      <div><dt>收盘 GPU 筹码复算</dt><dd id="chip-gpu-close" role="status">等待读取</dd></div>
+      <div><dt>分时研究复训</dt><dd id="chip-minute-fit" role="status">等待读取</dd></div>
+      <div id="chip-gpu-diagnostic-row" hidden><dt>部分覆盖筹码补核</dt><dd><span id="chip-gpu-diagnostic" role="status"></span> <a id="chip-gpu-diagnostic-link">补核详情</a></dd></div>
+      <div id="chip-minute-replay-row" hidden><dt>闭合分钟线回放</dt><dd><span id="chip-minute-replay" role="status"></span> <a href="course-missed-report.html#replay-status">回放记录</a></dd></div>
+    </dl>
+    <p class="muted">北京时间：交易日 15:10 后检查闭合日线；研究任务从 15:25 开始分时检查并补核。逐股当日覆盖须达到 97%，还需通过独立收盘核验与对账。</p>
+    <a id="chip-release-link" href="course-latest.html" hidden>查看最后核验批次</a>
+    <p><a id="chip-model-overview" href="course-all-models.html">查看全部模型复训与对账</a></p>
+  </section>
+  <section class="archive" aria-labelledby="archive-title">
+    <h2 id="archive-title">历史归档：全市场筹码研究与受阻补核</h2>
+    <p class="muted">日线截至 2026-11-24 · 最终核验 2026-11-25 11:51:28 北京时间。<a href="course-chip-gpu.html">另看截至 2026-11-25 的全市场 GPU 复算报告</a>。</p>
+    <dl class="metrics">
+      <div><dt>固定原文全市场二跑</dt><dd>5,561 / 5,583</dd><small>原 22 只受阻，原结果保留</small></div>
+      <div><dt>独立补核参考通过</dt><dd>10 / 22</dd><small>9 只补源＋1 只容量实验</small></div>
+      <div><dt>仍受阻</dt><dd>12</dd><small>未计通过或无信号</small></div>
+    </dl>
+    <details>
+      <summary>展开 22 只历史补核与对账</summary>
+      <p>22 只全部处理，新增参考通过 10 只，仍受阻 12 只；最终对账通过。</p>
+      <p>9 只以新来源补齐。600601 只在独立容量实验通过：0.2 元后复权网格及公式不变，数组上限从 500,000 提至 800,000，实际 705,119 格。普通股票控制组 25 项特征完全相等，600601 逐日参考和未来前缀检查通过。原 5,561 只通过、22 只受阻的结论保留。</p>
+      <p>新增 6,988 股票日、174,700 特征值、200 组统计和 463 条 7 日对账记录。346 条已闭合，跨四组规则，并非独立组合交易。</p>
+      <p>补核观察项 920690 捷众科技使用 11 月 24 日收盘报价，未通过冻结历史证据门；仍无新增股票达到历史证据门，原 14 只观察池保留。补核数据不并入原全市场收益均值，也不作为独立未来样本。</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="历史补核逐股结果">
+        <table>
+          <thead><tr><th scope="col">代码</th><th scope="col">名称</th><th scope="col">状态</th><th scope="col">闭合日 K</th><th scope="col">备注</th></tr></thead>
+          <tbody>
+            <tr><td>001217</td><td>华尔泰</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>002724</td><td>海洋王</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>002981</td><td>朝阳科技</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 339 日 / 缺换手 0 日</td></tr>
+            <tr><td>300829</td><td>金丹科技</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>301661</td><td>猎奇智能</td><td>受阻，未计通过</td><td>0</td><td>缺源 6 份 / 量换手冲突 0 日 / 缺换手 0 日</td></tr>
+            <tr><td>600076</td><td>康欣新材</td><td>受阻，未计通过</td><td>0</td><td>缺源 1 份 / 量换手冲突 0 日 / 缺换手 0 日</td></tr>
+            <tr><td>600136</td><td>ST明诚</td><td>受阻，未计通过</td><td>0</td><td>缺源 2 份 / 量换手冲突 0 日 / 缺换手 0 日</td></tr>
+            <tr><td>600180</td><td>*ST瑞茂</td><td>受阻，未计通过</td><td>0</td><td>缺源 1 份 / 量换手冲突 0 日 / 缺换手 0 日</td></tr>
+            <tr><td>600601</td><td>方正科技</td><td>参考通过</td><td>700</td><td>独立容量实验</td></tr>
+            <tr><td>603629</td><td>利通电子</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>603956</td><td>威派格</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>688256</td><td>寒武纪</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>688286</td><td>敏芯股份</td><td>参考通过</td><td>700</td><td>新来源通过</td></tr>
+            <tr><td>688313</td><td>仕佳光子</td><td>参考通过</td><td>691</td><td>新来源通过</td></tr>
+            <tr><td>688845</td><td>傲拓科技</td><td>受阻，未计通过</td><td>0</td><td>缺源 6 份 / 量换手冲突 0 日 / 缺换手 0 日</td></tr>
+            <tr><td>920023</td><td>*ST田野</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 2 日 / 缺换手 0 日</td></tr>
+            <tr><td>920284</td><td>灵鸽科技</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 0 日 / 缺换手 11 日</td></tr>
+            <tr><td>920504</td><td>博迅生物</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 0 日 / 缺换手 117 日</td></tr>
+            <tr><td>920570</td><td>坤博精工</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 0 日 / 缺换手 58 日</td></tr>
+            <tr><td>920640</td><td>富士达</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 182 日 / 缺换手 180 日</td></tr>
+            <tr><td>920679</td><td>前进科技</td><td>受阻，未计通过</td><td>0</td><td>缺源 0 份 / 量换手冲突 55 日 / 缺换手 0 日</td></tr>
+            <tr><td>920690</td><td>捷众科技</td><td>参考通过</td><td>697</td><td>新来源通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>最终独立对账：通过。</strong> 核对原文和特征哈希、DuckDB、逐股 JSON、四组规则的五种持有期统计以及 7 日逐笔记录。获利估算、均值、中位成本与未知质量的参考最大误差小于 1e-6。峰顶可有共同最大平台，唯一峰价未验证。</p>
+      <p>完整课程入场、官方 WINNER 和未来盈利仍未验证。</p>
+    </details>
+  </section>
+  <noscript><p>实时状态需要 JavaScript。历史归档仍可阅读。</p></noscript>
+</main>
+</body>
+</html>

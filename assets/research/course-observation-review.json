@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "reportSha256": "391cfd9cb6398c284e1de2fa3c473fac9a0890f398b53982d493312efdbfbb42",
+  "version": "course-minute-observation-v2",
+  "start": "2026-10-19",
+  "end": "2026-11-27",
+  "testAfter": "2026-11-20",
+  "eventRowsAudited": {
+    "minute": 33332,
+    "daily": 112924
+  },
+  "minute": {
+    "1m": {
+      "stocks": 19,
+      "deathCross": 5610,
+      "testDeath": {
+        "5": {
+          "down": 413,
+          "observed": 900
+        },
+        "15": {
+          "down": 417,
+          "observed": 851
+        },
+        "30": {
+          "down": 386,
+          "observed": 781
+        }
+      }
+    },
+    "5m": {
+      "stocks": 24,
+      "deathCross": 1283,
+      "testDeath": {
+        "5": {
+          "down": 91,
+          "observed": 189
+        },
+        "15": {
+          "down": 94,
+          "observed": 188
+        },
+        "30": {
+          "down": 93,
+          "observed": 169
+        }
+      }
+    }
+  },
+  "executionAllowed": false,
+  "probability": null,
+  "daily": {
+    "stocks": 5581,
+    "deathCross": 112924,
+    "cutoff": "2026-11-25"
+  }
+}

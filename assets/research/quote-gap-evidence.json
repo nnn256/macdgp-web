@@ -1,0 +1,41 @@
+{
+  "checkedOn": "2026-11-30",
+  "validThrough": "2026-11-30",
+  "records": {
+    "688121": {
+      "name": "*ST卓然",
+      "state": "停牌",
+      "detail": "10月29日起停牌；11月27日收到终止上市决定，公告载明12月4日摘牌。",
+      "reference": {"label": "2026-10-28 历史收盘价", "priceYuan": 0.40},
+      "sources": [{"label": "上交所公告目录", "url": "http://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/announcement/listing"}, {"label": "终止上市报道", "url": "https://www.nbd.com.cn/articles/2026-11-27/4661416.html"}]
+    },
+    "688496": {
+      "name": "*ST清越",
+      "state": "停牌",
+      "detail": "9月11日起停牌；未核实最终摘牌日期。",
+      "reference": {"label": "2026-09-10 历史收盘价", "priceYuan": 0.58},
+      "sources": [{"label": "上交所停牌公告", "url": "http://star.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-09-11/688496_20260911_EUPJ.pdf"}]
+    },
+    "002717": {
+      "name": "*ST岭南",
+      "state": "停牌",
+      "detail": "10月13日起停牌；11月27日收到终止上市决定。",
+      "reference": {"label": "2026-10-12 历史收盘价", "priceYuan": 0.45},
+      "sources": [{"label": "巨潮停牌公告", "url": "http://static.cninfo.com.cn/finalpage/2026-10-17/1225609701.PDF"}, {"label": "终止上市报道", "url": "https://wap.eastmoney.com/a/202611293942433329.html"}]
+    },
+    "688845": {
+      "name": "傲拓科技",
+      "state": "新股发行",
+      "detail": "11月23日申购，11月27日披露发行结果；暂未核到开始交易。",
+      "reference": {"label": "发行价", "priceYuan": 18.18},
+      "sources": [{"label": "发行结果公告", "url": "https://www.ql18.com.cn/xingu/topic/1_19249962.html"}]
+    },
+    "301661": {
+      "name": "猎奇智能",
+      "state": "新股发行",
+      "detail": "11月26日申购；暂未核到开始交易。",
+      "reference": {"label": "发行价", "priceYuan": 97.53},
+      "sources": [{"label": "发行公告", "url": "https://stock.cfi.cn/p20261124002379.html"}]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>实时研究监控 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-continuous.css?v=1">
+  <script src="course-continuous.js?v=7" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航"><a href="/">实时工作台</a><a href="course-latest.html">训练复盘</a><a href="course-close-audit.html">日线核算</a><a href="course-history.html">历史查询</a><a href="course-research-journal.html">研究与手记</a><span aria-current="page">实时研究监控</span></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 沪深北 A 股</p><h1>实时研究监控</h1></div><span class="archive-tag" id="session" role="status">等待行情状态</span></header>
+  <section class="monitor" aria-labelledby="market-title">
+    <div class="section-title"><h2 id="market-title">全市场报价</h2><span class="muted" id="market-checked"></span></div>
+    <div class="market-columns">
+      <div><div id="market-count" class="headline">—</div><p class="muted" id="market-note">正在读取工作台状态</p><p class="muted">使用接口接收时间；交易所成交时间未核验。</p></div>
+      <dl id="boards" class="values boards" aria-label="同轮各板块已核报价覆盖"></dl>
+    </div>
+    <p id="market-gaps" class="evidence-note" hidden></p>
+    <p class="muted" id="workbench-daily"></p>
+  </section>
+  <section class="monitor" aria-labelledby="minute-title">
+    <div class="section-title"><h2 id="minute-title">盘中闭合采样</h2><span id="minute-state" class="muted" role="status">等待采集心跳</span></div>
+    <dl id="minute-values" class="values minute-values"></dl><p id="minute-note" class="muted"></p>
+    <details id="minute-details" hidden><summary>逐股采样明细</summary>
+      <div class="filters"><label>股票代码或名称<input id="minute-search" type="search" placeholder="代码 / 名称"></label><label>周期<select id="minute-period"><option value="">全部周期</option><option>1m</option><option>5m</option></select></label></div>
+      <table class="records"><thead><tr><th scope="col">股票</th><th scope="col">周期</th><th scope="col">最后闭合</th><th scope="col">证据状态</th></tr></thead><tbody id="minutes"></tbody></table>
+      <p id="minute-empty" class="muted" hidden>没有匹配样本。</p>
+    </details>
+  </section>
+  <section id="live-training" class="monitor" aria-labelledby="live-training-title">
+    <div class="section-title"><h2 id="live-training-title">盘中增量训练</h2><span id="live-training-state" class="muted" role="status">等待训练心跳</span></div>
+    <dl id="live-training-values" class="values"></dl>
+    <p id="live-training-note" class="muted"></p>
+  </section>
+  <section class="monitor" aria-labelledby="training-title">
+    <div class="section-title"><h2 id="training-title">收盘复训</h2><a id="training-link" href="course-latest.html">查看训练与逐股核验</a></div>
+    <dl id="training-values" class="values"></dl>
+    <p id="stage" class="evidence-note" role="status">等待训练状态</p>
+    <details id="walk-details" hidden><summary>固定权重与逐月复训历史对照</summary>
+      <p id="walk-note" class="muted"></p>
+      <table class="records metrics"><thead><tr><th scope="col">排序方法</th><th scope="col">净收益达 5%</th><th scope="col">同组对照</th><th scope="col">双倍成本均值</th></tr></thead><tbody id="walk"></tbody></table>
+    </details>
+  </section>
+  <section class="monitor" aria-labelledby="forward-title">
+    <div class="section-title"><h2 id="forward-title">盘前封存与结果追踪</h2><span id="forward-updated" class="muted"></span></div>
+    <p id="forward-note" class="muted">等待核验结果</p>
+    <table id="forward-table" class="records" hidden><thead><tr><th scope="col">信号日期</th><th scope="col">研究名单</th><th scope="col">已结算 / 总数</th><th scope="col">待结算 / 缺口</th></tr></thead><tbody id="forward"></tbody></table>
+  </section>
+</main>
+</body>
+</html>

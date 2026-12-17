@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>漏选模型训练 · 课程策略工作台</title>
+  <script>window.courseModelOpening = fetch('course-missed-model-status.json',{cache:'no-store'}).catch(()=>null);</script>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-missed-model.css?v=3">
+  <script defer src="course-research-reader.js?v=2"></script>
+  <script defer src="course-missed-model.js?v=3"></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航"><a href="/">实时工作台</a><a href="course-history.html">历史记录</a><a href="course-missed.html">漏选与学习</a><span aria-current="page">模型训练</span><a href="course-blocked-training.html">58 只受阻股补训</a><a href="course-research-journal.html">研究与手记</a></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 沪深北全市场</p><h1>漏选模型训练</h1><p class="muted" id="run-date">正在读取冻结批次…</p></div></header>
+  <p class="evidence-note"><a id="all-model-training" href="course-all-models.html">查看全部模型训练总览</a> · 日线、逐月滚动、1 分钟、5 分钟与双周期</p>
+  <p class="muted">本页保留补源前的结果。<a href="course-blocked-training.html">查看补源后的全市场重训与逐股明细</a>。</p>
+  <section aria-label="训练状态" id="connection-state">
+    <p id="run-status" role="status">正在检查训练状态…</p>
+    <progress id="run-progress" aria-label="当前训练阶段进度" hidden></progress>
+    <button type="button" id="retry" hidden>重新读取</button>
+  </section>
+
+  <div id="result" hidden>
+    <p id="decision" class="evidence-note decision"></p>
+    <div id="population" class="summary-grid" aria-label="历史样本覆盖"></div>
+
+    <section class="result-band" aria-labelledby="comparison-name">
+      <div class="section-title model-section-title"><h2 id="comparison-name">达标率与成本对照</h2>
+        <fieldset class="periods"><legend class="sr-only">查看历史分段</legend>
+          <label><input type="radio" name="period" value="train"><span>发现段</span></label>
+          <label><input type="radio" name="period" value="validation"><span>筛选段</span></label>
+          <label><input type="radio" name="period" value="test" checked><span>后段检验</span></label>
+        </fieldset>
+      </div>
+      <p class="muted" id="period-note" aria-live="polite"></p>
+      <div class="scroll" tabindex="0" aria-label="本段模型对照表">
+        <table id="model-table"><thead><tr><th scope="col">排序方法</th><th scope="col" class="num"><span class="wide-only">净收益 ≥5% 比例</span><span class="narrow-only">达标率<br>对照</span></th><th scope="col" class="num wide-only">未入选对照</th><th scope="col" class="num">提升<span class="wide-only">（百分点）</span><span class="narrow-only">百分点</span></th><th scope="col" class="num"><span class="wide-only">非重叠双成本均值</span><span class="narrow-only">双成本<br>均值</span></th><th scope="col" class="num wide-only">闭合 / 入选股票日</th></tr></thead><tbody id="model-rows"></tbody></table>
+      </div>
+      <p class="muted method">达标指 7 个市场交易日净收益 ≥5%。同日、同板块、同筹码质量内取前 5%（向下取整），入选不使用未来结果。达标率以全部闭合股票日为分母；对照和提升只用匹配到对照的闭合日。双成本均值按股去重叠；缺失收益不填零。</p>
+      <details id="coverage"><summary>查看闭合、对照匹配与非重叠样本</summary><div class="scroll" tabindex="0" aria-label="执行覆盖与周度表现"><table><thead><tr><th scope="col">排序方法</th><th scope="col" class="num">闭合 / 入选</th><th scope="col" class="num">匹配 / 闭合</th><th scope="col" class="num">未闭合或受阻</th><th scope="col" class="num">跨段剔除</th><th scope="col" class="num">非重叠双成本有效 / 闭合</th><th scope="col" class="num">达标率提升为正的周数</th></tr></thead><tbody id="coverage-rows"></tbody></table></div></details>
+    </section>
+
+    <section class="result-band" id="cost-review" aria-labelledby="cost-title" hidden>
+      <div class="section-title model-section-title"><h2 id="cost-title">后段盈亏复盘</h2><label>排序方法<select id="cost-model"><option value="target">达标模型</option><option value="cost_aware">兼顾成本模型</option></select></label></div>
+      <p id="cost-fact" class="evidence-note" aria-live="polite"></p>
+      <details><summary>按信号月份查看盈亏</summary><p class="muted method">按股去除重叠持仓，仅计双成本收益已知的记录；跨月仍占用持仓。最后一个月只统计冻结日前已闭合的记录。</p><div class="scroll" tabindex="0" aria-label="每月盈亏"><table><thead><tr><th>信号月</th><th class="num">有效记录</th><th class="num">盈利 / 亏损 / 持平</th><th class="num">盈利时均值</th><th class="num">亏损时均值</th><th class="num">全部均值</th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
+      <p><a id="write-review" href="course-research-journal.html#notes">写批次复盘</a></p>
+    </section>
+
+    <section class="result-band" aria-labelledby="replay-title">
+      <h2 id="replay-title">截止日历史回放</h2>
+      <p class="muted" id="replay-note"></p>
+      <details id="replay"><summary>查看历史入选记录</summary>
+        <div class="replay-filters"><label>研究排序<select id="replay-model"><option value="target">达标模型</option><option value="cost_aware">兼顾成本模型</option></select></label><label>股票代码或名称<input id="replay-query" type="search" maxlength="40" placeholder="如 002579、中京电子"></label></div>
+        <p class="muted" id="replay-count" aria-live="polite"></p><button type="button" id="replay-retry" hidden>重新读取名单</button>
+        <div class="scroll" tabindex="0" aria-label="截止日历史入选列表"><table><thead><tr><th scope="col">历史股票</th><th scope="col">板块</th><th scope="col">筹码质量</th><th scope="col" class="num">组内名次 / 样本数</th><th scope="col">手记</th></tr></thead><tbody id="replay-rows"></tbody></table></div>
+        <div class="pager"><button type="button" id="replay-prev">上一页</button><span id="replay-page">—</span><button type="button" id="replay-next">下一页</button></div>
+      </details>
+    </section>
+
+    <section class="result-band method" aria-labelledby="method-title">
+      <h2 id="method-title">训练口径与核验</h2>
+      <p id="audit-note"></p><p id="speed-note" class="muted"></p>
+      <details><summary>特征、筛选门槛与结果边界</summary>
+        <p>排序只用观察日收盘已知的 MA20 距离、相对成交量、MACD 状态、可用的筹码获利估算和六类固定特征。样本须至少有 120 根历史且未命中原主规则。筹码质量不就绪的日子不使用获利估算项。</p>
+        <p>两种排序都在发现段拟合。达标模型学习净收益是否达到 5%；兼顾成本的排序还纳入双倍成本后的收益。沿用冻结的次市场交易日开盘、持有 7 个市场交易日及费用规则。前两段须有足够的闭合股票日与股票数，匹配对照覆盖至少 90% 的闭合日，且目标率提升、非重叠双成本均值均为正。筛选段通过后只按该段的对照提升选择，后段结果只做检验。</p>
+        <p>按股票各自去除重叠持仓，仍不是组合回测。档案使用当前名册回溯；复权、历史交易身份和日线撮合仍是近似。后段已经在以往研究中看过，本页没有新增独立未来收益验证。</p>
+      </details>
+    </section>
+  </div>
+</main>
+</body>
+</html>

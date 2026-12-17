@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原项目与研究分支重跑</title>
+<style>
+:root{font:15px/1.8 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#243a40;background:#f2f6f6}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:28px}a{color:#176e63}nav{display:flex;gap:24px;flex-wrap:wrap}h1{font-size:28px;line-height:1.5;margin:20px 0 8px}h2{font-size:20px;margin:0}.muted{color:#62787c}.card{background:#fff;border:1px solid #d4e0df;border-radius:5px;padding:20px;margin:18px 0;overflow-wrap:anywhere}.title{display:flex;justify-content:space-between;gap:16px}.pill{font-size:13px;padding:2px 9px;background:#edf6f3;color:#176e63;border:1px solid #d4e0df;border-radius:3px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}.metric b{display:block;font-size:27px;font-variant-numeric:tabular-nums}.track{background:#e4eceb;height:8px;overflow:hidden;border-radius:3px}.track span{display:block;height:100%;background:#176e63;width:0}.error{color:#a82338}p{margin:8px 0}code{font-family:Consolas,monospace}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:540px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dce5e5}button{font:inherit;padding:6px 14px;color:#176e63;background:white;border:1px solid #b8cbc8;border-radius:3px;cursor:pointer}@media(max-width:650px){main{padding:16px}.card{padding:14px}h1{font-size:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric b{font-size:23px}.title{align-items:flex-start}nav{gap:12px}}
+</style><link rel="stylesheet" href="course-research-ui.css?v=20261213-ui1"></head><body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+<nav><a href="/">实时工作台</a><a href="course-history.html">历史记录查询</a><a href="course-missed.html">漏选上涨与信号学习</a><a href="course-chip-gpu.html">GPU 逐股核验</a><a href="course-chip-gpu-report-20261125.html">11 月 25 日完成的上一轮报告</a></nav>
+<h1>原项目与研究分支分别重跑</h1><p>沪深北全市场 · <b id="asof">正在读取截止日期</b> · 0 / 60 仅作课程示例参考。</p>
+<p class="muted" id="updated">每 3 秒读取两边的真实运行进度。</p>
+<section class="card"><div class="title"><h2>原项目</h2><span class="pill" id="main-state">等待读取</span></div>
+<p class="muted" id="main-version">已安装版本与固定 main 提交</p>
+<div class="grid"><div class="metric">日线已刷新<b id="main-done">—</b><small id="main-total">—</small></div><div class="metric">本轮刷新失败<b id="main-failed">—</b><small>保留缓存并明确标记</small></div><div class="metric">筹码估算可用<b id="main-chip">—</b><small id="main-basis">价基校验中</small></div></div>
+<div class="track" role="progressbar" aria-label="原项目日线刷新进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="main-progress"><span id="main-bar"></span></div>
+<p id="main-message" role="status">等待原项目状态。</p><p id="archive" class="muted">日线刷新后，重新扫描全市场历史背离。</p><p id="main-replay" class="muted">原项目逐股复算及回测汇总正在核对。</p></section>
+<section class="card"><div class="title"><h2>研究分支</h2><span class="pill" id="branch-state">等待读取</span></div><p class="muted" id="branch-version">固定研究分支提交</p>
+<div class="grid"><div class="metric">新输入已处理<b id="input-done">—</b><small id="input-valid">—</small></div><div class="metric">GPU 已重算<b id="gpu-done">—</b><small id="gpu-kernels">等待 GPU 阶段</small></div><div class="metric">CPU／逐日参考通过<b id="reference">—</b><small id="issues">差异与数据受阻分别报告</small></div></div>
+<div class="track" role="progressbar" aria-label="研究分支当前阶段进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="branch-progress"><span id="branch-bar"></span></div>
+<p id="branch-message" role="status">等待本轮任务。</p><p id="active" class="muted">—</p><p id="audit" class="muted">最终独立对账尚未完成。</p></section>
+<section class="card"><h2>本轮口径</h2><p>原项目重新获取日线、计算原有 MACD 条件及历史背离；研究分支获取新年度原文，从头生成筹码、规则和回测，再用 GPU、CPU 与独立逐日参考分别核对。两种策略的费用、窗口和筹码定义分别保留。</p><p>固定截止日期之后的形成中 K 线不参与。年度原始响应按原字节保留并校验；2024／2025 年沿用有回执的固定历史版本，2026 年重新获取。旧结果与失败尝试单独保留。</p><p id="conclusion">运行中不输出最终盈利结论；观察条件命中与历史收益证据分开显示。</p><p><a id="report" href="course-pair-rerun-report.html" hidden>查看本轮完整对照报告</a></p></section>
+<button type="button" id="reload">立即读取最新进度</button></main><script src="course-pair-rerun.js"></script></body></html>

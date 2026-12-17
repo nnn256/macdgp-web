@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全市场日线 GPU 核算 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-daily.css?v=1">
+  <script src="course-gpu-daily.js?v=6" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+  <nav aria-label="研究导航"><a href="course-all-models.html">全部模型训练</a><a href="course-history.html">历史记录</a><a href="course-continuous.html#minute-title">实时采集</a><a href="course-missed-report.html">收盘日报</a></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 沪深北 A 股</p><h1>全市场日线 GPU 核算</h1></div><span class="archive-tag" id="gpu-mode">日线研究</span></header>
+  <p id="gpu-state" role="status">正在读取后台核算状态…</p>
+  <p id="gpu-scope-note" class="muted" hidden>收盘覆盖未达到 97%。核算采用各股实际可核验的日线，结果独立于<a href="course-gpu-daily.html">已发布批次</a>。</p>
+  <section class="daily-band" id="gpu-summary" aria-labelledby="gpu-counts-title" hidden>
+    <h2 id="gpu-counts-title">核算覆盖</h2>
+    <div class="batch-metrics" id="gpu-counts"></div>
+    <p class="muted" id="gpu-batch-note"></p>
+  </section>
+  <section class="daily-band" id="gpu-detail" aria-labelledby="gpu-rows-title" hidden>
+    <div class="section-title"><h2 id="gpu-rows-title">逐股核算与拟合</h2><button type="button" id="gpu-load">加载逐股明细</button></div>
+    <p class="muted">有核验日线就参与 GPU 核算；只有符合规则且有合格结算标签的历史股票日可用于拟合。</p>
+    <p id="gpu-error" class="error" role="alert" hidden></p>
+    <div id="gpu-filters" class="detail-filters" hidden>
+      <label>股票代码 / 名称<input type="search" id="gpu-search" placeholder="如 002579、中京电子" maxlength="80" autocomplete="off"></label>
+      <label>查看范围<select id="gpu-filter"><option value="all">全部股票</option><option value="not-fit">同日核验但未参与拟合</option><option value="earlier">按较早日线核算</option><option value="blocked">来源受阻</option><option value="difference">计算差异</option></select></label>
+    </div>
+    <p id="gpu-page-count" class="muted" role="status"></p>
+    <div class="scroll" tabindex="0" aria-label="逐股 GPU 核算表" id="gpu-table" hidden>
+      <table><thead><tr><th scope="col">股票</th><th scope="col">实际日线</th><th scope="col">GPU 对账</th><th scope="col" class="num">观察日</th><th scope="col" class="num">闭合日</th><th scope="col" class="num">拟合日</th><th scope="col">拟合状态 / 缺口</th></tr></thead><tbody id="gpu-rows"></tbody></table>
+    </div>
+    <div id="gpu-pager" class="pager" hidden><button id="gpu-prev" type="button">上一页</button><button id="gpu-next" type="button">下一页</button></div>
+  </section>
+</main></body>
+</html>

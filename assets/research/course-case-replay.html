@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>心佬原课复盘</title>
+  <link rel="stylesheet" href="course-case-replay.css">
+  <script src="course-case-replay.js" defer></script>
+<link rel="stylesheet" href="course-research-ui.css?v=20261213-ui1"></head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+  <header class="bar"><div class="wrap bar-inner"><a href="../../">返回工作台</a><span>课程研究 / 2026-11-28</span></div></header>
+  <main class="wrap">
+    <header class="page-title">
+      <h1>心佬原课复盘</h1>
+      <p id="scope" role="status">读取已核对的规则与案例…</p>
+    </header>
+    <section id="replay" aria-labelledby="case-title" hidden>
+      <div class="selector"><label for="case-select">课堂案例</label><select id="case-select"></select><span id="case-status" class="tag"></span></div>
+      <h2 id="case-title"></h2>
+      <div id="market" hidden>
+        <div class="controls" aria-label="行情回放">
+          <span id="market-period" class="control-label"></span>
+          <div id="market-variant-box" hidden><label for="market-variant">周期</label> <select id="market-variant"><option value="primary">日线</option><option value="alternate">1 分钟</option></select></div>
+          <button id="bar-first" type="button" title="回到首根" aria-label="回到首根">⇤</button>
+          <button id="bar-prev" type="button" title="前一根" aria-label="前一根">←</button>
+          <input type="range" id="cursor" min="0" max="0" value="0" aria-label="行情截止 K 线">
+          <button id="bar-next" type="button" title="后一根" aria-label="后一根">→</button>
+          <button id="bar-end" type="button" title="跳到末根" aria-label="跳到末根">⇥</button>
+        </div>
+        <p id="market-time" class="clock" aria-live="polite"></p>
+        <dl id="market-values" class="values"></dl>
+        <figure class="plot" aria-labelledby="plot-caption">
+          <figcaption id="plot-caption"></figcaption>
+          <svg id="chart" viewBox="0 0 760 248" role="img" aria-label="截止当前闭合时点的价格与指标"></svg>
+        </figure>
+        <p id="market-anchor" class="note"></p>
+        <p id="market-basis" class="note muted"></p>
+      </div>
+      <details id="lecture">
+        <summary>课堂讲解</summary>
+        <div class="controls lecture-controls">
+          <button id="step-prev" type="button" title="上一步讲解" aria-label="上一步讲解">←</button>
+          <span id="step-number" class="clock"></span>
+          <button id="step-next" type="button" title="下一步讲解" aria-label="下一步讲解">→</button>
+        </div>
+        <div id="step" aria-live="polite"><strong id="step-title"></strong><p id="step-text"></p><p id="step-source" class="note muted"></p></div>
+      </details>
+      <details id="case-gaps"><summary>本例待核</summary><p id="case-issue" class="note"></p></details>
+    </section>
+    <section id="ledger" aria-labelledby="ledger-title" hidden>
+      <div class="section-head"><h2 id="ledger-title">规则覆盖账本</h2><label for="rule-filter">覆盖状态</label><select id="rule-filter"><option value="all">全部规则</option><option value="observed">部分可复算</option><option value="proxy">研究代理</option><option value="context">课堂情境</option><option value="unresolved">关键证据待核</option></select></div>
+      <p id="rule-count" class="note muted"></p>
+      <ol id="rule-list"></ol>
+    </section>
+  </main>
+</body>
+</html>

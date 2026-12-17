@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>历史记录查询 · 课程策略工作台</title><link rel="stylesheet" href="course-history.css"><link rel="stylesheet" href="course-daily.css?v=1"></head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+<main>
+  <nav aria-label="研究导航"><a href="/">实时工作台</a><a href="course-pair-rerun.html">原项目与分支重跑</a><a href="course-chip-gpu.html">GPU 核验</a><span aria-current="page">历史记录</span><a id="missed-study" href="course-missed.html">漏选上涨与信号学习</a></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台 / 研究档案</p><h1>历史记录查询</h1><p class="muted">查一次信号从哪里来，什么时候确认，回测如何结束。</p></div><span class="archive-tag">只读历史档案</span></header>
+  <p id="connection" role="status" aria-live="polite">正在读取历史批次目录…</p>
+  <section class="card scope-note"><b>沪深北全市场</b><span>0 / 60 开头仅作课程示例参考。历史批次固定截至各自日期；<a href="/">实时报价在主工作台更新</a>。</span></section>
+  <section class="daily-status" aria-label="最新记录与核算">
+    <div><a href="course-continuous.html#minute-title">实时采集记录</a><p class="muted" id="history-minute-state" role="status">读取采集状态…</p></div>
+    <div><a href="course-gpu-daily.html">正式批次 GPU 核算</a> · <a href="course-gpu-daily.html?mode=diagnostic">补核批次 GPU</a><p class="muted" id="history-gpu-state" role="status">读取核算进度…</p></div>
+    <div><a href="course-missed-report.html">交易日收盘日报</a></div>
+  </section>
+  <section class="card controls" aria-label="查询条件">
+    <label class="batch-field">选择历史批次<select id="dataset" disabled><option>正在加载</option></select></label>
+    <label>股票代码 / 名称<input id="query" type="search" placeholder="如 002579、中京电子" autocomplete="off" maxlength="80"></label>
+    <label>市场板块<select id="board"><option value="all">全部板块</option></select></label>
+    <label>股票状态<select id="stock-state"><option value="all">全部股票</option><option value="current">当期观察命中</option><option value="blocked">数据受阻</option><option value="passed">数据核验通过</option><option value="positive">历史收益证据门通过</option></select></label>
+    <p id="batch-note" class="muted full">批次说明与核验口径将在这里显示。</p>
+    <div id="batch-metrics" class="batch-metrics full"></div>
+  </section>
+  <div class="workspace">
+    <aside class="card stock-panel" aria-label="检索股票">
+      <div class="section-title"><h2>股票目录</h2><span id="match-count" class="muted">—</span></div>
+      <div class="examples"><button type="button" data-example="002579">中京电子</button><button type="button" data-example="603650">彤程新材</button><button type="button" id="clear-search">重置检索</button></div>
+      <div id="stock-list" class="stock-list" aria-label="匹配股票"></div>
+      <div class="pager"><button type="button" id="stock-prev">上一页</button><span id="stock-page">—</span><button type="button" id="stock-next">下一页</button></div>
+      <button type="button" id="export-stocks" class="quiet-button">导出筛选名单 CSV</button>
+    </aside>
+    <section id="detail" class="card detail-panel" aria-label="个股历史详情" aria-busy="false">
+      <div class="section-title"><h2 id="stock-title">选择股票查看档案</h2><span id="stock-badge" class="pill">尚未选择</span></div>
+      <p id="stock-subtitle" class="muted">可以输入代码或名称，也可以直接点击左侧股票。</p>
+      <div id="stock-summary" class="summary-grid"></div>
+      <p id="evidence-note" class="evidence-note" hidden></p>
+      <div id="detail-tools" hidden>
+        <div class="detail-filters">
+          <label id="variant-label">研究规则<select id="variant"><option value="winner">MACD + 获利估算（主规则）</option><option value="macd">仅 MACD</option><option value="retained">主规则 + 旧峰保持</option><option value="new_lower">主规则 + 低价新峰增长</option></select></label>
+          <label>起始日期<input id="date-from" type="date"></label><label>结束日期<input id="date-to" type="date"></label>
+          <button type="button" id="clear-dates">全部日期</button>
+        </div>
+        <p id="date-warning" class="error" role="status" hidden></p>
+        <div class="detail-tabs" role="tablist" aria-label="档案内容">
+          <button type="button" role="tab" data-view="daily" aria-selected="true">逐日条件</button>
+          <button type="button" role="tab" data-view="events" aria-selected="false">7 日逐笔回测</button>
+          <button type="button" role="tab" data-view="statistics" aria-selected="false">持有期汇总</button>
+          <button type="button" role="tab" data-view="divergences" aria-selected="false" hidden>历史 DIF 背离</button>
+          <button type="button" role="tab" data-view="snapshot" aria-selected="false" hidden>原项目快照</button>
+          <button type="button" role="tab" data-view="validation" aria-selected="false">核验与来源</button>
+        </div>
+        <div class="table-toolbar"><p id="table-note" class="muted"></p><button type="button" id="export-detail">导出本项 CSV</button></div>
+        <div id="view-options"><label class="check"><input id="signals-only" type="checkbox">只看所选规则命中的日期</label><label id="event-state-label" hidden>逐笔状态<select id="event-state"><option value="all">全部状态</option><option value="closed">已闭合</option><option value="unclosed">未闭合 / 受阻</option></select></label></div>
+        <div id="history-table" class="scroll" tabindex="0" aria-label="历史记录表格"></div>
+        <div id="record-pager" class="pager"><button type="button" id="record-prev">上一页</button><span id="record-page">—</span><button type="button" id="record-next">下一页</button></div>
+        <button type="button" id="compare" class="quiet-button">查看这只股票在各历史批次的记录</button>
+        <div id="comparison" class="scroll" hidden></div>
+      </div>
+    </section>
+  </div>
+  <section class="card method"><h2>这些记录能说明什么</h2><p>研究批次保留逐日条件、四组规则和持有 2 / 5 / 7 / 10 / 20 个交易日的汇总；逐笔明细仅保存主 7 日。每日规则命中不等于新增交易，逐笔回测按每组规则独立、非重叠的持仓假设执行。日期筛选按信号日；汇总始终显示整批完整区间，不随日期筛选重算。</p><p>原项目提供当期 MACD 快照、已保存的历史 DIF 背离及市场级 5 / 10 / 20 日汇总，允许重叠且未计费用。它与分支的后复权筹码、费用及执行假设不同，不能直接按均值排名。背离表列确认日；峰点日不能当成当时可知的确认日。</p><p>筹码是换手衰减模型估算，非官方 WINNER 或真实持仓。相同历史重复计算验证的是一致性；不同批次可能含相同股票日，不能合计为独立样本。现名册回溯、历史修订、公司行动及执行近似仍有限制。观察命中与历史收益证据门均不代表未来盈利。</p><p id="archive-stamp" class="muted"></p></section>
+</main><script src="course-history.js"></script><script src="course-gpu-daily.js?v=5" defer></script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>后台分时与筹码观察 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <link rel="stylesheet" href="course-live-watch.css">
+  <script src="course-live-watch.js" defer></script>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main>
+  <nav aria-label="研究导航">
+    <a href="/">实时工作台</a><a href="course-case-replay.html">心佬原课复盘</a>
+    <a href="course-latest.html">全市场训练复盘</a><span aria-current="page">后台观察</span>
+  </nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台</p><h1>后台分时与筹码观察</h1></div>
+    <span class="archive-tag" id="phase" role="status">正在读取采集状态</span></header>
+  <p class="error" id="watch-error" role="alert" hidden></p>
+  <div id="board" hidden>
+    <dl class="watch-metrics" id="metrics"></dl>
+    <section class="watch-band" aria-labelledby="minutes-title">
+      <div class="watch-heading"><div><h2 id="minutes-title">分时观察名单</h2><p class="muted">已闭合 K 线与本机接收时间分列。均价缺证据时显示估算或待核。</p></div>
+      <div class="watch-filters"><label>周期<select id="period"><option value="all">全部</option><option value="1m">1 分钟</option><option value="5m">5 分钟</option></select></label>
+        <label>股票<input type="search" id="minute-query" placeholder="代码或名称" autocomplete="off"></label></div></div>
+      <div class="scroll" tabindex="0" aria-label="分时数据"><table class="watch-table"><thead><tr><th scope="col">股票</th><th scope="col">闭合 / 接收</th><th scope="col">MACD / 量价</th><th scope="col">最近死叉及后续</th><th scope="col">日周月 / 板块 / 触发</th></tr></thead><tbody id="minutes"></tbody></table></div>
+      <div class="pager"><button type="button" id="minute-prev" aria-label="上一页分时">‹</button><span id="minute-page"></span><button type="button" id="minute-next" aria-label="下一页分时">›</button></div>
+    </section>
+    <section class="watch-band" aria-labelledby="events-title">
+      <h2 id="events-title">监控期间首次收到的事件</h2><p class="muted">只列接收时仍为当期闭合柱的事件。启动基线和历史回包不列在这里。</p>
+      <div class="scroll" tabindex="0" aria-label="最近新事件"><table class="watch-table"><thead><tr><th scope="col">股票</th><th scope="col">周期</th><th scope="col">闭合 / 接收</th><th scope="col">观察</th></tr></thead><tbody id="events"></tbody></table></div>
+    </section>
+    <section class="watch-band" aria-labelledby="chips-title">
+      <div class="watch-heading"><div><h2 id="chips-title">23 日主板名单跟踪</h2><p class="muted" id="market-line">等待市场快照</p></div>
+        <div class="watch-filters"><label>估算状态<select id="chip-scope"><option value="all">全部名单</option><option value="band">当前区间通过</option><option value="unverified">待核 / 历史</option></select></label><label>股票<input type="search" id="chip-query" placeholder="代码或名称" autocomplete="off"></label></div></div>
+      <p class="muted">成本分布估算使用历史成交，未计入盘中成交量，也不是供应商 WINNER。</p>
+      <div class="scroll" tabindex="0" aria-label="主板跟踪数据"><table class="watch-table"><thead><tr><th scope="col">股票</th><th scope="col">报价 / 接收</th><th scope="col">获利估算</th><th scope="col">筹码历史截至</th><th scope="col">状态</th></tr></thead><tbody id="chips"></tbody></table></div>
+      <div class="pager"><button type="button" id="chip-prev">上一页</button><span id="chip-page"></span><button type="button" id="chip-next">下一页</button></div>
+    </section>
+    <details class="watch-band"><summary>最近数据问题</summary><ul id="problems"></ul></details>
+  </div>
+</main>
+</body>
+</html>

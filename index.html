@@ -5,9 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>课程策略工作台</title>
-  <link rel="stylesheet" href="dashboard.css">
+  <script id="mc-startup-guard">
+(() => {
+  if (window.mcStartDashboard) return;
+  const failed = new Set(), waits = [650, 1700];
+  const known = /^\/(?:dashboard\.(?:js|css)|assets\/(?:course-verification\.(?:js|css)|lightweight-charts\.standalone\.production\.js|course-dashboard-\d{8}\.js|research\/course-(?:sector|market-context)\.(?:js|css)))$/;
+  let held, attempt = 0, timer, busy = false, banner, button;
+  const remember = ({target: n}) => {
+    if (!n?.matches?.('script[src],link[rel~="stylesheet" i][href]')) return;
+    const u = new URL(n.src || n.href, document.baseURI);
+    if (u.origin === location.origin && known.test(u.pathname)) failed.add(n);
+  };
+  // On a healthy boot the parser executes the original trusted local tag in place.
+  // Only a failed verification library holds the entry: it captures that library at startup.
+  window.mcStartDashboard = tpl => {
+    if ([...failed].some(n => n.src && new URL(n.src).pathname === '/assets/course-verification.js')) {
+      held = tpl; failed.add(tpl);
+    } else { document.write(tpl.innerHTML); tpl.remove(); }
+  };
+  const visible = () => document.hidden ? new Promise(resolve => {
+    function check() { if (!document.hidden) { document.removeEventListener('visibilitychange',check); resolve(); } }
+    document.addEventListener('visibilitychange',check);
+  }) : Promise.resolve();
+  async function retry() {
+    timer = null;
+    if (busy || document.hidden || !failed.size) return;
+    busy = true; ++attempt;
+    if (button) button.disabled = true;
+    for (const old of document.querySelectorAll('link,script,template')) {
+      if (!failed.has(old)) continue;
+      await visible();
+      const source = old === held ? held.content.firstElementChild : old;
+      const fresh = document.createElement(source.localName);
+      if (source.localName === 'script') fresh.async = false;
+      for (const a of source.attributes) fresh.setAttribute(a.name,a.value);
+      if (source.nonce) fresh.nonce = source.nonce;
+      const ok = await new Promise(done => {
+        fresh.addEventListener('load',() => done(true),{once:true});
+        fresh.addEventListener('error',() => done(false),{once:true});
+        old.replaceWith(fresh);
+      });
+      failed.delete(old);
+      if (!ok) { failed.add(fresh); if (source.localName === 'script') break; }
+    }
+    busy = false; schedule();
+  }
+  function schedule() {
+    if (busy || timer != null || document.hidden) return;
+    if (!failed.size) { banner?.remove(); document.removeEventListener('visibilitychange',schedule); return; }
+    if (attempt < waits.length) { timer = setTimeout(retry,waits[attempt]); return; }
+    if (!banner) {
+      banner = document.createElement('div'); banner.id = 'mc-startup-guard-banner'; banner.setAttribute('role','alert');
+      banner.style.cssText = 'position:sticky;top:0;z-index:1000;padding:.6em;background:#fff4cd;color:#332c20;text-align:center';
+      button = document.createElement('button'); button.type = 'button'; button.textContent = '重新加载资源';
+      button.onclick = retry; banner.append('本机工作台部分资源未能加载。 ',button); document.body.prepend(banner);
+    }
+    button.disabled = false;
+  }
+  window.addEventListener('error',remember,true);
+  window.addEventListener('load',() => {
+    window.removeEventListener('error',remember,true);
+    if (failed.size) { document.addEventListener('visibilitychange',schedule); schedule(); }
+  },{once:true});
+})();
+</script>
+<link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="assets/course-verification.css">
 </head>
-<body>
+<body data-ui-revision="20261201-quote-scan-evidence" data-workbench-mode="preview" data-sector-live="off">
   <div class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="课程策略工作台首页">
@@ -22,23 +87,40 @@
     </header>
 
     <nav class="nav" aria-label="主导航">
-      <button class="nav-tab" data-tab="scan" aria-selected="true">全市场筛选</button>
-      <button class="nav-tab" data-tab="backtest" aria-selected="false">回测与复测</button>
-      <button class="nav-tab" data-tab="flow" aria-selected="false">资金迹象</button>
-      <button class="nav-tab" data-tab="monitor" aria-selected="false">实时监控</button>
-      <button class="nav-tab" data-tab="archive" aria-selected="false">全市场背离</button>
-      <button class="nav-tab" data-tab="verification" aria-selected="false">核验与提醒 <span id="verificationBadge" class="nav-count" hidden>0</span></button>
-      <button class="nav-tab" data-tab="data" aria-selected="false">数据与算法</button>
+      <button class="nav-tab" data-tab="scan" aria-current="page">全市场筛选</button>
+      <button class="nav-tab" data-tab="backtest" aria-current="false">回测与复测</button>
+      <button class="nav-tab" data-tab="flow" aria-current="false">资金迹象</button>
+      <button class="nav-tab" data-tab="monitor" aria-current="false">实时监控</button>
+      <button class="nav-tab" data-tab="archive" aria-current="false">全市场背离</button>
+      <button class="nav-tab" data-tab="verification" aria-current="false">核验与提醒 <span id="verificationBadge" class="nav-count" hidden>0</span></button>
+      <button class="nav-tab" data-tab="data" aria-current="false">数据与算法</button>
+      <a class="nav-research" href="/assets/research/course-research.html" target="_blank" rel="noopener">算法研究中心 ↗</a>
     </nav>
 
     <main>
       <section class="page-head">
-        <div><h1 id="pageTitle">全市场课程筛选</h1><p id="pageSubtitle">MACD日期窗口筛选 · 命中项仍须核验筹码与图形条件</p></div>
+        <div><h1 id="pageTitle">全市场课程筛选</h1><p id="pageSubtitle">沪深北全市场 · MACD 日期窗口、收盘成本估算和图形证据分别核对</p></div>
         <div class="head-actions">
+          <a class="button" href="assets/research/course-case-replay.html" target="_blank" rel="noopener">心佬原课复盘</a>
+          <a class="button" href="/assets/research/course-history.html" target="_blank" rel="noopener">历史记录查询</a>
+          <a class="button" href="/assets/research/course-close-audit.html" target="_blank" rel="noopener">日线核算</a>
+          <a class="button" id="marketSectorLink" href="/assets/research/course-sector.html" target="_blank" rel="noopener">板块共振</a>
+          <a class="button" href="/assets/research/course-missed.html" target="_blank" rel="noopener">漏选与学习</a>
           <button class="button" id="downloadCsv">导出当前表格</button>
-          <button class="button primary" id="refreshNow">全市场刷新</button>
+          <button class="button primary" id="refreshNow" disabled>实时扫描</button>
+          <a class="button primary" id="localQuoteScan" href="http://127.0.0.1:8766/" hidden>打开实时扫描</a>
           <button class="button" id="stopMonitor" title="停止本机行情监控服务">退出监控</button>
         </div>
+      </section>
+
+      <section class="runtime-overview" aria-label="实时数据状态">
+        <div class="runtime-overview-head"><div><span class="eyebrow">LIVE DATA / SOURCE STATUS</span><h2>当前数据状态</h2></div><span class="runtime-update" id="runtimeUpdateLabel">等待首轮回执</span></div>
+        <div class="refresh-summary" id="refreshSummary" role="status" aria-live="polite">正在核对行情接收时间与日线策略日期…</div>
+        <div class="refresh-summary" id="quoteScanResult" role="status" hidden></div>
+        <details class="refresh-summary quote-gaps" id="quoteGaps" hidden>
+          <summary id="quoteGapSummary">缺报价明细</summary>
+          <div id="quoteGapRows"></div>
+        </details>
       </section>
 
       <section class="metrics" id="metrics" aria-label="市场概览"></section>
@@ -55,15 +137,17 @@
                 <label class="search-wrap"><span class="sr-only">搜索股票代码或名称</span><input id="search" type="search" placeholder="代码 / 名称"></label>
                 <select id="board" aria-label="市场板块"><option value="ALL">全部板块</option><option value="MAIN">主板</option><option value="CHINEXT">创业板</option><option value="STAR">科创板</option><option value="BJ">北交所</option></select>
                 <div class="segmented" role="group" aria-label="候选筛选">
-                  <button class="active" data-filter="all">全部</button><button data-filter="window">MACD窗口</button><button data-filter="scope">原课代码</button><button data-filter="pending">待核验</button>
+                  <button class="active" data-filter="all">全部</button><button data-filter="window">MACD窗口</button><button data-filter="scope" title="课程示例参考，不限制主筛选">0/60参考</button><button data-filter="pending">当前候选</button><button data-filter="close" title="当前 MACD 候选里，按同日收盘价计算的独立估算严格大于55%且小于90%">收盘区间内</button><button data-filter="chip" title="独立报价估算：55% &lt; 估算获利比例 &lt; 90%；只含当前完整250日历史及有效报价，不代替课程WINNER">报价估算55–90%</button>
                 </div>
               </div>
               <span class="muted" id="tableFreshness">等待首轮全市场行情</span>
             </div>
+            <div class="chip-coverage" aria-live="polite"><div><b>250日成本估算</b><span id="chipModelState">等待模型构建</span><span id="chipCoverageSummary">历史成交分布固定，按最新报价重估；盘中累计量不入模。</span></div><div class="muted" id="universeCoverageLine">等待沪深京分板块报价覆盖</div></div>
+            <section id="market-breadth" class="mc-band" aria-label="全市场情绪与板块共振">正在读取市场情绪与行业证据…</section>
             <div class="table-wrap">
-              <table>
-                <thead><tr><th>代码</th><th>名称</th><th>板块</th><th>最新价</th><th>涨跌</th><th>日线日期</th><th>距金叉</th><th>DIF−DEA</th><th>量 / 20日均量</th><th>课程阶段</th></tr></thead>
-                <tbody id="stockRows"><tr><td colspan="10" class="loading-cell">正在载入全市场数据…</td></tr></tbody>
+              <table class="stock-table">
+                <thead><tr><th>代码</th><th>名称</th><th>行业 / 共振</th><th>价格</th><th>涨跌</th><th>日线日期</th><th>距金叉</th><th>DIF−DEA</th><th>量 / 20日均量</th><th title="均匀高低价成交分布模型；非供应商WINNER">成本获利 · 估算</th><th>课程阶段</th></tr></thead>
+                <tbody id="stockRows"><tr><td colspan="11" class="loading-cell">正在载入全市场数据…</td></tr></tbody>
               </table>
             </div>
             <div class="pagination"><span id="pageText">--</span><div><button id="prevPage" aria-label="上一页">‹</button><button id="nextPage" aria-label="下一页">›</button></div></div>
@@ -71,46 +155,118 @@
           <aside class="side-panel">
             <div class="side-title">当前筛选口径</div>
             <div class="rule-line"><span>MACD窗口</span><b>当日 / 前 2–3 个交易日</b></div>
-            <div class="rule-line"><span>原课代码范围</span><b>0 / 60 开头</b></div>
-            <div class="rule-line"><span>收盘获利</span><b class="amber">55%–90% · 待核</b></div>
+            <div class="rule-line"><span>主筛选范围</span><b>沪深北全市场</b></div>
+            <p class="side-note">0 / 60 开头仅作课程示例参考；创业板、科创板和北交所一并筛选。</p>
+            <div class="rule-line"><span>供应商 WINNER</span><b class="amber">缺可核验字段</b></div>
+            <div class="rule-line"><span>报价成本估算</span><b id="chipCandidateCount">构建后核对</b></div>
+            <div class="rule-line"><span>候选收盘估算覆盖</span><b id="courseCloseCoverage">--</b></div>
+            <div class="rule-line"><span>估算区间内 / 外</span><b id="courseCloseSplit">--</b></div>
+            <p class="side-note" id="courseCloseMissing"></p>
             <div class="divider"></div>
             <p class="side-note">窗口命中只是筛选阶段，不是买点。课程中的回调区域、走势结构、分时承接、筹码峰变化和板块/消息需要逐项复核；没有被数字化定义的条件不会被自动补造。</p>
             <div class="evidence-row"><span>最终课程通过数</span><b id="finalCount">未定</b></div>
             <div class="evidence-row"><span>主动力 / 散户身份</span><b>无法由盘口确认</b></div>
           </aside>
         </div>
-        <div class="warning-band"><b>研究状态</b> · 课程 WINNER / 收盘获利字段没有可核验来源，所有候选保持“待核验”；行情无下单接口。</div>
+        <div class="warning-band"><b>核验范围</b> · 收盘估算使用同日闭合日线；严格 55% &lt; 估算获利 &lt; 90%。供应商 WINNER 缺少可核验字段；原课完整图形口径仍待核定。</div>
       </section>
 
       <section id="view-backtest" class="tab-view" hidden>
-        <div class="backtest-warning"><b>这里只测试 MACD 子条件。</b>结果不包括“收盘获利 55%–90%”筛选，也不代表课程完整方法绩效。信号日收盘后按下一可用交易日开盘入场，持有指定交易日数；不计成本、滑点和基准，样本为当前可见股票，存在幸存者偏差。</div>
-        <div class="content-panel"><div class="panel-head"><div><h2>全市场 MACD 条件实验</h2><p id="backtestDefinition">载入 5 / 10 / 20 个交易日结果</p></div><span class="badge pending">非完整课程回测</span></div>
+        <div class="backtest-warning"><b>这里只测试 MACD 子条件。</b>结果不包括“收盘获利 55%–90%”筛选，也不代表课程完整方法的表现。不计交易成本和滑点，不与基准比较；样本来自当前股票名单，存在幸存者偏差。</div>
+        <div class="content-panel"><div class="panel-head"><div><h2>全市场 MACD 条件实验</h2><p id="backtestDefinition">收盘确认信号后，按下一可用交易日的开盘价入场，持有 5、10 或 20 个交易日，在持有期最后一天的收盘价退出。不同信号的持有期可以重叠。</p></div><span class="badge pending">非完整课程回测</span></div>
           <div class="table-wrap"><table class="backtest-table"><thead><tr><th>股票范围</th><th>持有期</th><th>观察样本</th><th>正收益比例</th><th>平均收益</th><th>中位数收益</th><th>交易成本</th></tr></thead><tbody id="backtestRows"><tr><td colspan="7" class="loading-cell">等待全市场复测数据…</td></tr></tbody></table></div>
         </div>
-        <div class="content-panel"><h2>完整课程算法门控</h2>
-          <div class="gate-grid"><div><b>1 · 代码范围与金叉日期</b><span>可复算；全市场扩展与原课 0/60 范围分开标识。</span></div><div><b>2 · 收盘获利 55%–90%</b><span>缺少核验字段；未通过。</span></div><div><b>3 · 走势、回调、分时与筹码峰</b><span>图形可视；定量口径尚未核准，不自动升格信号。</span></div><div><b>4 · 市场 / 板块 / 消息上下文</b><span>本版本不完整；结果标为观察候选。</span></div></div>
+        <div class="content-panel"><div class="panel-head"><div><h2>完整课程算法门控</h2><p id="gateDate">等待读取闭合日线</p></div><span class="badge pending">完整课程待核</span></div>
+          <div class="gate-grid course-gates">
+            <div><b>1 · 全市场与金叉日期</b><strong id="gateMacd">待核</strong><span>沪深北统一计算；0/60 为课程参考。</span><button type="button" class="evidence-link" id="openGateCandidates">查看 MACD 候选</button></div>
+            <div><b>2 · 供应商收盘获利</b><strong>WINNER 待核</strong><span id="gateCost">独立 250 日收盘估算等待数据。</span><a href="/assets/research/course-close-audit.html" class="evidence-link" target="_blank" rel="noopener">查看独立日线核算</a></div>
+            <div><b>3 · 走势、回调、分时与筹码峰</b><strong>分时可复盘 · 其余待核</strong><span>闭合金叉、死叉、缩柱、量价与均价可观察；原课回调区间和筹码峰迁移条件仍待核。</span><a href="/assets/research/course-case-replay.html" class="evidence-link" target="_blank" rel="noopener">查看原课和逐根回放</a></div>
+            <div><b>4 · 市场、板块与消息</b><strong id="gateMarketState">等待有效证据</strong><span id="gateMarketNote">板块行情、分钟共振和消息核验分别判定。</span><a href="/assets/research/course-sector.html" class="evidence-link" target="_blank" rel="noopener">查看板块证据</a></div>
+          </div>
         </div>
       </section>
 
       <section id="view-flow" class="tab-view" hidden>
         <div class="content-panel"><div class="panel-head"><div><h2>可观察的资金参与迹象</h2><p>展示接口原始盘口与量价字段；不推断账户身份。</p></div><span class="badge stale">身份未知</span></div>
-          <div class="signal-row"><b>五档挂单差</b><span>从接口买卖五档挂单量计算；是订单簿瞬时快照，不是成交方向或真实资金归属。</span><span class="badge watch">盘口代理</span></div>
-          <div class="signal-row"><b>成交量与成交额</b><span>来自行情接口，详情页可与过去日线量能对照；不单独触发课程买卖结论。</span><span class="badge watch">量价证据</span></div>
-          <div class="signal-row"><b>外盘 / 内盘、筹码峰</b><span>当前未做经过字段文档核验的全市场接入；筹码峰历史序列未取得。</span><span class="badge pending">待数据核验</span></div>
-          <div class="warning-band"><b>标签规则</b> · “主力”“散户”是参与者身份，普通 OHLCV 和五档队列无法可靠识别。页面只呈现可见字段与代理指标。</div>
+          <div class="flow-totals" id="flowCoverage" role="status">等待读取报价快照…</div>
+          <div class="toolbar evidence-toolbar"><div class="filters">
+            <label class="search-wrap"><span class="sr-only">搜索资金迹象的股票</span><input id="flowSearch" type="search" placeholder="代码 / 名称"></label>
+            <select id="flowEvidence" aria-label="证据类型"><option value="all">所有股票</option><option value="depth">有盘口代理</option><option value="trade">有成交量和额</option><option value="missing">缺有效报价</option></select>
+            <select id="flowState" aria-label="报价状态"><option value="all">全部报价状态</option><option value="current">近期有效</option><option value="cache">仅缓存</option></select>
+          </div></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="资金迹象明细"><table class="flow-table"><thead><tr><th scope="col">股票</th><th scope="col">报价状态</th><th scope="col">挂单量差</th><th scope="col">接口买 / 卖档</th><th scope="col">成交量（股）</th><th scope="col">成交额（元）</th><th scope="col">量 / 20 日均量</th><th scope="col">接口接收（非成交）</th><th scope="col">来源</th></tr></thead><tbody id="flowRows"><tr><td colspan="9" class="loading-cell">等待读取报价快照…</td></tr></tbody></table></div>
+          <div class="pagination"><span id="flowPageText">--</span><div><button id="prevFlowPage" aria-label="上一页资金迹象">‹</button><button id="nextFlowPage" aria-label="下一页资金迹象">›</button></div></div>
+          <details class="flow-method"><summary>字段口径与缺项</summary>
+            <p>挂单量差 =（买档量 − 卖档量）÷（买档量 + 卖档量），基于接口提供的档位。挂单是瞬时快照，不能确认成交方向或账户身份。</p>
+            <p>成交量与成交额使用同一条报价，“--”表示缺字段；20 日均量使用该股表内日线。内外盘口径未核验，真实筹码峰历史序列未取得；独立成本估算另列。</p>
+          </details>
         </div>
       </section>
 
       <section id="view-monitor" class="tab-view" hidden>
-        <div class="content-panel"><div class="panel-head"><div><h2>全市场轮询</h2><p>批量报价分组读取，交易时段每 5 分钟更新；非交易时段降低频率。</p></div><div class="head-actions"><button class="button" id="refreshDaily">更新日线与信号</button><button class="button primary" id="refreshMonitor">立即扫描</button></div></div>
+        <div class="content-panel"><div class="panel-head"><div><h2>全市场轮询</h2><p>沪深北全市场批量报价，每10秒轮询；非交易时段继续读取，通常返回最近收盘报价。</p></div><div class="head-actions"><a class="button" id="liveWatchLink" href="/assets/research/course-live-watch.html" hidden>后台分时与筹码观察</a><button class="button" id="refreshDaily">更新日线与信号</button><button class="button primary" id="refreshMonitor" disabled>立即扫描</button></div></div>
+          <ol class="scan-phases" aria-label="扫描阶段">
+            <li id="scanCollectPhase"><span>01 · 行情扫描</span><b id="scanCollectValue">等待进度</b><small id="scanCollectNote">--</small></li>
+            <li id="scanVerifyPhase"><span>02 · 报价核验</span><b id="scanVerifyValue">等待完成轮次</b><small id="scanVerifyNote">--</small></li>
+            <li id="scanPublishPhase"><span>03 · 表格更新</span><b id="scanPublishValue">等待快照</b><small id="scanPublishNote">--</small></li>
+          </ol>
+          <div class="progress-track" id="scanProgressTrack" role="progressbar" aria-label="当前轮次扫描进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="scanProgress"></div></div>
           <div class="monitor-grid" id="monitorSummary"></div>
-          <div class="progress-track"><div id="scanProgress"></div></div>
           <div class="signal-row"><b>行情时间戳</b><span>TDX 原始 ServerTime 尚未核验解码；页面显示本机接收时间，并单独标记日线最后完整交易日。</span><span class="badge pending">时间未证实</span></div>
-          <div class="signal-row"><b>课程观察候选</b><span>只包含原课代码范围内的 MACD 日期命中项；收盘获利与图形条件仍待核，不输出交易指令。</span><span class="badge watch" id="monitorCandidateCount">--</span></div>
+          <div class="signal-row"><b>全市场观察候选</b><span>沪深北现存目录内、同日闭合日线的 MACD 日期命中项；供应商获利与图形证据单列。</span><span class="badge watch" id="monitorCandidateCount">--</span></div>
           <div class="error-list" id="monitorErrors"></div>
         </div>
-        <div class="content-panel"><div class="panel-head"><div><h2>实时课程观察候选</h2><p>由最新完整日线的课程 MACD 窗口与每轮新报价生成；缺少 WINNER / 图形门控时保持待核。</p></div><span class="badge pending" id="signalCount">-- 个</span></div>
-          <div class="table-wrap signal-table-wrap"><table class="signal-table"><thead><tr><th>代码</th><th>名称</th><th>最新价</th><th>涨跌</th><th>日线截至</th><th>信号状态</th><th>本轮信号时间</th></tr></thead><tbody id="signalRows"><tr><td colspan="7" class="loading-cell">等待首轮信号扫描…</td></tr></tbody></table></div>
+        <section class="content-panel" id="live-signal-panel" aria-labelledby="liveScanTitle">
+          <div class="panel-head"><div><h2 id="liveScanTitle">盘中分时信号</h2><p>固定监控名单 · 按闭合 K 线确认</p></div><span class="badge pending" id="liveScanStatus" role="status">等待后台回执</span></div>
+          <div class="live-scan-controls">
+            <p id="liveScanCoverage">等待分钟覆盖</p>
+            <select id="liveScanPeriod" aria-label="分时信号周期"><option value="all">全部周期</option><option value="1m">1 分钟</option><option value="5m">5 分钟</option></select>
+          </div>
+          <div class="live-scan-groups">
+            <section aria-labelledby="liveScanCurrentTitle">
+              <h3 id="liveScanCurrentTitle">当前规则确认 <span id="liveScanCounts"></span></h3>
+              <div class="table-wrap"><table class="live-scan-table" aria-labelledby="liveScanCurrentTitle"><thead><tr><th scope="col">股票</th><th scope="col">确认状态</th><th scope="col">北京时间</th></tr></thead><tbody id="liveScanCurrent"><tr><td colspan="3" class="loading-cell">等待分钟数据</td></tr></tbody></table></div>
+            </section>
+            <section aria-labelledby="liveScanRecentTitle">
+              <h3 id="liveScanRecentTitle">最近观察记录</h3>
+              <div class="table-wrap"><table class="live-scan-table" aria-labelledby="liveScanRecentTitle"><thead><tr><th scope="col">股票</th><th scope="col">闭合当时的观察</th><th scope="col">北京时间</th></tr></thead><tbody id="liveScanRecent"><tr><td colspan="3" class="loading-cell">等待事件回执</td></tr></tbody></table></div>
+            </section>
+          </div>
+        </section>
+        <section class="content-panel" id="period-coverage-panel" aria-labelledby="periodCoverageTitle">
+          <div class="panel-head"><div><h2 id="periodCoverageTitle">全周期数据覆盖</h2><p>显示各周期当前实际接入范围与数据状态</p></div><span class="badge pending">范围核验</span></div>
+          <div class="period-coverage-grid" aria-live="polite">
+            <article class="period-coverage-card"><b>最新报价</b><strong id="periodQuoteStatus">等待扫描</strong><span id="periodQuoteNote">沪深北全市场 · 分批轮询</span></article>
+            <article class="period-coverage-card"><b>日线</b><strong id="periodDailyStatus">等待收盘日线</strong><span id="periodDailyNote">全市场收盘后刷新，按个股日期核验</span></article>
+            <article class="period-coverage-card"><b>1 分钟</b><strong id="period1mStatus">固定名单</strong><span id="period1mNote">全市场分钟流未接入</span></article>
+            <article class="period-coverage-card"><b>5 分钟</b><strong id="period5mStatus">固定名单</strong><span id="period5mNote">全市场分钟流未接入</span></article>
+            <article class="period-coverage-card"><b>15 分钟</b><strong>个股按需取数</strong><span>未接入全市场轮询或信号监控</span></article>
+            <article class="period-coverage-card"><b>30 分钟</b><strong>个股图表按需取数</strong><span>未接入全市场轮询</span></article>
+            <article class="period-coverage-card"><b>60 分钟</b><strong>当前无有效桥接数据</strong><span>本机 TDX 接口小样本请求未返回 K 线</span></article>
+            <article class="period-coverage-card"><b>周线</b><strong>个股背景可计算</strong><span>全市场独立周期扫描未接入；周期终值仍需验证</span></article>
+            <article class="period-coverage-card"><b>月线</b><strong>个股背景可计算</strong><span>全市场独立周期扫描未接入；周期终值仍需验证</span></article>
+            <article class="period-coverage-card"><b>年线</b><strong>接口有单股回包</strong><span>未接入全市场扫描，周期标签与收线口径待验证</span></article>
+          </div>
+          <p class="period-coverage-note">周、月背景由个股信号根据日线计算已完成周期；单股接口返回不代表全市场实时覆盖。分钟信号只在相应 K 线闭合并通过时效核验后显示。</p>
+        </section>
+        <section class="content-panel" id="live-sector-panel" aria-labelledby="live-sector-title" hidden>
+          <div class="panel-head"><div><h2 id="live-sector-title">全市场板块共振</h2><p id="live-sector-clock">等待完整报价轮次</p></div><span class="badge pending" id="live-sector-status">待核</span></div>
+          <div class="sector-live-summary" id="live-sector-summary"></div>
+          <div class="toolbar archive-toolbar"><div class="filters">
+            <select id="live-sector-kind" aria-label="板块类型"><option value="industry">行业</option><option value="concept">概念</option></select>
+            <select id="live-sector-direction" aria-label="板块方向"><option value="all">所有方向</option><option value="up">偏强</option><option value="down">偏弱</option><option value="mixed">分化</option><option value="neutral">方向不明显</option><option value="pending">待核</option></select>
+            <select id="live-sector-persistence" aria-label="轮动持续性" hidden><option value="all">全部持续状态</option><option value="sustained">持续偏强</option><option value="watch">单轮或待持续</option><option value="fading">走弱撤下</option></select>
+            <input id="live-sector-query" type="search" maxlength="36" placeholder="板块名称 / 代码" aria-label="搜索板块名称或代码">
+          </div><a class="mc-related-link" href="/assets/research/course-sector.html" target="_blank" rel="noopener">PCB 专项</a></div>
+          <div class="table-wrap sector-live-table"><table><thead><tr><th>板块</th><th>方向</th><th>涨 / 平 / 跌</th><th>有效覆盖</th><th>等权涨跌</th><th>中位涨跌</th></tr></thead><tbody id="live-sector-rows"><tr><td colspan="6" class="loading-cell">等待完整报价轮次…</td></tr></tbody></table></div>
+          <div class="pagination"><span id="live-sector-pages">--</span><div><button id="live-sector-prev" type="button" aria-label="上一页板块" disabled>‹</button><button id="live-sector-next" type="button" aria-label="下一页板块" disabled>›</button></div></div>
+          <section class="rotation-members" id="live-sector-members" aria-labelledby="rotation-member-title" hidden>
+            <div class="panel-head"><div><h3 id="rotation-member-title" tabindex="-1">成分股相对强度</h3><p id="rotation-member-clock" role="status"></p></div><button class="button" id="rotation-member-close" type="button">收起</button></div>
+            <div class="table-wrap"><table><thead><tr><th>股票</th><th>同轮涨跌</th><th>较其他成分中位数</th></tr></thead><tbody id="rotation-member-rows"></tbody></table></div>
+          </section>
+        </section>
+        <div class="content-panel"><div class="panel-head"><div><h2>课程日线观察候选</h2><p>候选按闭合日线确认；收盘估算与本轮报价分别显示。</p></div><span class="badge pending" id="signalCount">-- 个</span></div>
+          <div class="table-wrap signal-table-wrap"><table class="signal-table"><thead><tr><th>代码</th><th>名称</th><th>价格</th><th>涨跌</th><th>日线截至</th><th>观察状态</th><th>报价接收（非成交）</th></tr></thead><tbody id="signalRows"><tr><td colspan="7" class="loading-cell">等待首轮信号扫描…</td></tr></tbody></table></div>
           <div class="pagination"><span id="signalPageText">--</span><div><button id="prevSignalPage" aria-label="上一页信号">‹</button><button id="nextSignalPage" aria-label="下一页信号">›</button></div></div>
         </div>
       </section>
@@ -118,13 +274,14 @@
       <section id="view-archive" class="tab-view" hidden>
         <div class="backtest-warning"><b>历史归档，不是当前信号。</b>使用 THS 日线缓存，各股票数据日期可能不同；这里只列 DIF 背离代理。未越界只表示归档后续数据未突破边界，不代表当前仍有效，也不是课程买卖点。</div>
         <div class="content-panel"><div class="panel-head"><div><h2>沪深京全市场 DIF 背离归档</h2><p id="archiveMeta">读取扫描摘要…</p></div><button class="button" id="downloadArchive">导出当前页</button></div>
+          <div class="refresh-summary" id="archiveRunStatus" role="status" aria-live="polite">正在核对归档扫描进度…</div>
           <div class="archive-metrics" id="archiveMetrics"></div>
           <div class="toolbar archive-toolbar"><div class="filters">
             <input id="archiveSearch" type="search" placeholder="代码 / 名称" aria-label="搜索归档股票">
             <select id="archiveSide" aria-label="背离方向"><option value="top">MACD顶背离</option><option value="bottom">MACD底背离</option></select>
             <select id="archiveState" aria-label="后续边界状态"><option value="all">全部状态</option><option value="boundary_intact">后续未越界</option><option value="invalidated">后续越界</option></select>
             <select id="archiveBoard" aria-label="市场板块"><option value="all">全部板块</option><option value="MAIN">主板</option><option value="CHINEXT">创业板</option><option value="STAR">科创板</option><option value="BJ">北交所</option><option value="OTHER">其他</option></select>
-          </div><button class="button primary" id="refreshArchive">重新读取归档</button></div>
+          </div><button class="button primary" id="refreshArchive">重新扫描历史缓存</button></div>
           <div class="table-wrap archive-table-wrap"><table class="archive-table"><thead><tr><th>代码</th><th>名称</th><th>板块</th><th>该股数据截至</th><th>极值1 · 价格 / DIF</th><th>极值2 · 价格 / DIF</th><th>可识别时间</th><th>状态</th></tr></thead><tbody id="archiveRows"><tr><td colspan="8" class="loading-cell">正在读取归档…</td></tr></tbody></table></div>
           <div class="pagination"><span id="archivePageText">--</span><div><button id="prevArchivePage" aria-label="上一页归档结果">‹</button><button id="nextArchivePage" aria-label="下一页归档结果">›</button></div></div>
         </div>
@@ -142,16 +299,28 @@
       </section>
 
       <section id="view-data" class="tab-view" hidden>
+        <section class="data-hero" aria-labelledby="dataHeroTitle">
+          <div><span class="eyebrow">DATA / ALGORITHM CONTROL</span><h2 id="dataHeroTitle">数据覆盖与核验</h2><p>实时轮次、日线日期、模型可用范围分开核对；历史研究批次不会冒充当前扫描。</p></div>
+          <a class="button" href="/assets/research/course-research.html" target="_blank" rel="noopener">打开算法研究中心 ↗</a>
+        </section>
+        <div class="content-panel" id="coverage-validation-panel"><div class="panel-head"><div><h2>覆盖核验总览</h2><p>“字段自洽”表示本地数量和口径关系一致；不代表第二行情源确认或预测有效。</p></div><span class="badge pending" id="qualityValidationBadge">等待核验</span></div><p class="quality-summary" id="qualitySummary" role="status" aria-live="polite">读取覆盖与模型状态…</p><div class="quality-grid" id="qualityGrid"></div><p class="quality-note" id="qualityNote">收盘快照、盘中本机接收时间与上游交易时点分别记录；缺少独立证据时保留待核。</p></div>
         <div class="content-panel"><div class="panel-head"><div><h2>本机资源与计算</h2><p id="computeMeta">读取 CPU、内存和显卡状态；使用情况以实际计算记录为准。</p></div><button class="button" id="refreshCompute">更新资源状态</button></div><div class="compute-grid" id="computeGrid"><div class="empty-note">打开本页后读取本机资源。</div></div><div id="computeExecution" class="compute-execution"></div><div class="compute-controls"><label for="computeBackend">计算后端</label><select id="computeBackend"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="gpu">GPU（需通过验证）</option></select><label for="computeWorkers">并发数</label><input id="computeWorkers" type="number" min="1" max="8" step="1" placeholder="自动"><button class="button primary" id="saveCompute">保存计算设置</button><button class="button" id="benchmarkCompute">验证显卡与测速</button></div><p id="computeConfigStatus" class="verification-note" role="status">自动模式根据资源与真实验证结果选择后端；并发留空时按可用内存与核心数决定。</p><div id="computeBenchmark" class="verification-note" role="status"></div></div>
-        <div class="content-panel"><h2>接口与覆盖</h2>
+        <div class="content-panel"><div class="panel-head"><div><h2>接口与数据来源</h2><p>按真实接口能力标注批量、单股与未接入范围。</p></div></div>
           <div class="source-row"><code>POST /api/batch-quote</code><span>本机 TDX · 每批最多 50 只 · 沪深京</span><b id="batchStatus">等待扫描</b></div>
           <div class="source-row"><code>GET /api/kline-all/ths</code><span>600 根前复权日线 · 个股点开时加载</span><b>已接入</b></div>
           <div class="source-row"><code>GET /api/kline-all/tdx</code><span>5 分钟 / 30 分钟不复权 K 线 · 个股点开时加载</span><b>已接入</b></div>
-          <div class="source-row"><code>GET /api/codes?exchange=all</code><span>当前列表端点只有 5,225 只沪深股票；页面沿用 5,580 只四板块快照并用批量报价逐项检查。</span><b class="amber">母池有日期</b></div>
-          <div class="source-row"><code>WINNER / 收盘获利</code><span>本机行情接口未提供经核验字段；不使用 120 日成本分布代理替代。</span><b class="amber">未接入</b></div>
+          <div class="source-row"><code>GET /api/codes?exchange=all</code><span id="universeSourceNote">沪深京目录同步后并入快照母池，逐项检查报价；母池数量与四板块覆盖以本轮结果为准。</span><b class="amber" id="universeSourceStatus">等待目录核对</b></div>
+          <div class="source-row"><code>250日成交成本模型</code><span>完整前复权日K按成交量加权、日内高低价均匀分布；原始日K同日期校准价基，再按最新报价重估。只计成本低于参考价的比例，盘中累计成交量不入模。</span><b id="chipModelSourceStatus">等待构建</b></div>
+          <div class="source-row"><code>WINNER / 收盘获利</code><span>供应商字段仍未经核验；独立250日成本估算不替代此课程门控。</span><b class="amber">未接入</b></div>
           <div class="source-row"><code>其他仓库清单</code><span>AKShare、gotdx、shadowflow 等是仓库参考项，不是当前可调用端点；本版没有虚报接入。</span><b>待单独审计</b></div>
         </div>
-        <div class="content-panel"><h2>最新覆盖情况</h2><div class="quality-grid" id="qualityGrid"></div></div>
+        <section class="content-panel historical-research" id="historical-research-panel" aria-labelledby="historicalResearchTitle">
+          <div class="panel-head"><div><span class="eyebrow">ARCHIVED RUNS</span><h2 id="historicalResearchTitle">历史研究批次</h2><p>按各自截止日期与回执展示。历史回放、GPU重算和当前行情扫描是不同的数据任务。</p></div></div>
+          <div class="historical-run-list">
+            <div class="refresh-summary historical-run" id="researchFollowup" hidden></div>
+            <div class="refresh-summary historical-run" id="gpuResearchStatus" hidden aria-live="polite"></div>
+          </div>
+        </section>
         <div class="content-panel"><h2>数据存储目录</h2><p>更改目录会复制当前日线快照、实时报价缓存和日线刷新状态；后续数据写入新目录。请输入本机绝对路径。</p>
           <div class="storage-controls"><label for="storageDirectory">当前目录</label><input id="storageDirectory" type="text" spellcheck="false" placeholder="D:\macdgp-data"><button class="button primary" id="saveStorageDirectory">保存目录</button></div>
           <p class="storage-status" id="storageStatus">默认位置：%LOCALAPPDATA%\macdgp\data</p>
@@ -173,12 +342,81 @@
         <div class="chart-actions"><span id="chartStatus" class="muted">等待行情</span><button class="button" id="refreshChart">刷新K线</button></div>
       </div>
       <div class="quote-strip" id="quoteStrip"></div>
-      <div class="chart-legend"><span class="key red">收涨</span><span class="key green">收跌</span><span class="key ma5">MA5</span><span class="key ma10">MA10</span><span class="key ma20">MA20</span><span class="key boll">BOLL</span><span class="key live">本轮TDX报价</span></div>
-      <div id="priceChart" class="chart price-chart" aria-label="价格与均线 K 线图"></div>
+      <section class="stock-sector" id="stock-sector-related" aria-label="个股关联板块" aria-live="polite"></section>
+      <details class="course-verification" id="courseVerificationPanel">
+        <summary>课程条件核验</summary>
+        <dl id="courseVerificationFields"></dl>
+      </details>
+      <section class="intraday-panel" id="intradayPanel" aria-labelledby="intradayTitle" data-state="waiting">
+        <div class="intraday-head">
+          <div><h3 id="intradayTitle">心佬分时观察</h3><p>观察范围：当前股票 · 已闭合 K 线</p></div>
+          <div class="intraday-controls">
+            <label for="intradayPeriod">分时周期<select id="intradayPeriod"><option value="1m">1 分钟</option><option value="5m">5 分钟</option></select></label>
+            <label for="intradayProfile">背景周期<select id="intradayProfile"><option value="day">日线</option><option value="day_week" selected>日线 + 周线</option><option value="day_month">日线 + 月线</option><option value="day_week_month">日线 + 周线 + 月线</option></select></label>
+            <button class="button" id="refreshIntraday">刷新信号</button>
+          </div>
+        </div>
+        <div class="course-observation" id="courseObservation" data-mode="loading" role="group" aria-label="闭合分时观察">
+          <p class="course-observation-time" id="courseObservationTime">等待分时行情</p>
+          <p class="course-observation-events" id="courseObservationEvents" role="status"></p>
+          <dl class="course-observation-fields" id="courseObservationFields"></dl>
+          <p class="course-observation-pivots" id="courseObservationPivots"></p>
+          <p class="course-death-watch" id="courseDeathWatch"></p>
+          <details class="intraday-details" id="courseEventLog" hidden>
+            <summary id="courseEventTotal">当日闭合事件</summary>
+            <ol class="course-event-log" id="courseEventRows"></ol>
+          </details>
+        </div>
+        <details class="intraday-details" id="courseObservationReview">
+          <summary>死叉与分时观察复盘</summary>
+          <p id="courseObservationHistory" role="status"></p>
+          <a id="courseCaseLink" href="assets/research/course-case-replay.html" target="_blank" rel="noopener">打开原课案例与规则对照</a>
+        </details>
+        <div class="intraday-state-line" role="status" aria-live="polite"><b class="intraday-state" id="intradayState">等待分析</b><span id="intradayUpdated">打开股票后读取完整分钟 K 线</span></div>
+        <div class="intraday-metrics" id="intradayMetrics" role="group" aria-label="分时 MACD 与成交量指标"></div>
+        <div class="intraday-gates" id="intradayGates" role="group" aria-label="分时和背景确认条件"></div>
+        <p class="intraday-trigger" id="intradayTrigger">等待确认触发条件与失效边界。</p>
+        <details class="intraday-details" id="trendSetup" hidden><summary>回踩延续研究 <span id="trendSetupState"></span></summary><p id="trendSetupReason"></p><p id="trendSetupPrices"></p><p id="trendSetupBoard"></p><p id="trendSetupGates"></p></details>
+        <details class="intraday-details"><summary>本轮信号的数据来源</summary><ul id="intradaySourceRows" class="intraday-source-rows"></ul><p id="intradayQuality">未收盘分钟不用于规则确认。日、周、月背景各自按已完成周期计算。</p><p id="intradaySources"></p></details>
+        <details class="intraday-details intraday-learning" id="intradayLearning">
+          <summary>历史学习参考</summary>
+          <p id="intradayLearningStatus" role="status"></p>
+          <div id="intradayCaseTools" class="intraday-case-tools" hidden>
+            <label for="intradayCaseRule">规则范围</label><select id="intradayCaseRule"><option value="profile">所选背景</option><option value="trigger">仅分时规则</option></select>
+            <label for="intradayCaseHorizon">案例时长</label>
+            <select id="intradayCaseHorizon"><option value="5">5 分钟</option><option value="15">15 分钟</option><option value="30">30 分钟</option></select>
+          </div>
+          <div id="intradayLearningTable" class="intraday-learning-grid"></div>
+          <ul id="intradayLearningCases" class="intraday-learning-cases"></ul>
+          <p id="intradayLearningModel"></p>
+        </details>
+      </section>
+      <div class="chart-legend"><span class="key red">收涨</span><span class="key green">收跌</span><span class="key ma5">MA5</span><span class="key ma10">MA10</span><span class="key ma20">MA20</span><span class="key boll">BOLL</span><span class="key live">盘中未复权报价线</span></div>
+      <section class="macd-signals" aria-label="MACD 标记">
+        <div class="macd-signal-toolbar">
+          <b>MACD 标记</b>
+          <div class="macd-signal-filters" role="group" aria-label="显示标记">
+            <label class="macd-golden" title="DIF 在 K 线收盘时上穿 DEA"><input type="checkbox" data-macd-filter="golden" checked disabled><span aria-hidden="true">↑</span>金叉</label>
+            <label class="macd-dead" title="DIF 在 K 线收盘时下穿 DEA"><input type="checkbox" data-macd-filter="dead" checked disabled><span aria-hidden="true">↓</span>死叉</label>
+            <label class="macd-top" title="顶背离在确认 K 线上标注；虚线连接比较点"><input type="checkbox" data-macd-filter="top" checked disabled><span aria-hidden="true">◆</span>顶背离</label>
+            <label class="macd-bottom" title="底背离在确认 K 线上标注；空心菱形表示后来越界"><input type="checkbox" data-macd-filter="bottom" checked disabled><span aria-hidden="true">◆</span>底背离</label>
+          </div>
+          <button class="button" id="macdSignalToggle" aria-expanded="false" aria-controls="macdSignalList" disabled>标记记录</button>
+        </div>
+        <ol id="macdSignalList" class="macd-signal-list" hidden></ol>
+      </section>
+      <div class="chanlun-toolbar" role="group" aria-label="缠论 V3 图层设置">
+        <label><input type="checkbox" id="chanlunLayers" checked>缠论 V3 图层</label>
+        <label title="隐藏分型与文字标签，保留笔、线段、中枢和信号形状"><input type="checkbox" id="chanlunCompact" checked>简洁模式</label>
+        <span class="key chanlun-stroke">笔</span><span class="key chanlun-segment">线段</span><span class="key chanlun-center">中枢</span><span class="key chanlun-forming">形成中</span>
+      </div>
+      <div id="priceChart" class="chart price-chart" aria-label="价格、均线、MACD 标记与缠论 V3 结构 K 线图" aria-describedby="chanlunQuality"></div>
+      <p class="chanlun-quality" id="chanlunQuality" data-state="waiting">缠论 V3 等待当前周期完整 K 线。</p>
+      <div class="chart-caption macd-caption"><b>MACD <small>12 / 26 / 9</small></b><span class="key ma5">DIF</span><span class="key ma10">DEA</span><span class="key">MACD 柱</span></div><div id="macdChart" class="chart macd-chart" aria-label="MACD 指标和收盘确认标记"></div>
       <div class="chart-caption"><b>成交量</b><span id="volumeLabel">VOL · VOL-MA5 / 20</span></div><div id="volumeChart" class="chart small-chart"></div>
-      <div class="chart-caption"><b>MACD</b><span>12 / 26 / 9 · DIF 背离比较点与确认标记显示在本副图</span></div><div id="macdChart" class="chart small-chart"></div>
       <div class="chart-caption"><b>RSI / KDJ</b><span>RSI 6 / 14 · KDJ 9 / 3 / 3</span></div><div id="oscChart" class="chart small-chart"></div>
       <div class="indicator-grid" id="indicatorGrid"></div>
+      <p class="chip-detail-note" id="chipDetailNote">等待读取报价成本估算。</p>
       <div class="dialog-bottom">
         <div><b>课程阶段</b><p id="courseDetail">--</p></div>
         <div><b>行情与主动力 / 散户标识</b><p id="flowDetail">盘口委托仅作为代理证据，无法确认账户身份。</p></div>
@@ -188,7 +426,12 @@
     </div>
   </dialog>
 
-  <script src="assets/lightweight-charts.standalone.production.js"></script>
-  <script>window.MACDGP_STATIC=true;</script><script src="dashboard.js"></script>
+  <script src="assets/course-verification.js"></script>
+  <template id="mc-startup-entry"><script>window.MACDGP_STATIC=true;</script><script src="dashboard.js"></script></template><script>window.mcStartDashboard(document.currentScript.previousElementSibling)</script>
+  <link rel="stylesheet" href="/assets/research/course-sector.css?v=1">
+  <script src="/assets/research/course-sector.js?v=1" defer></script>
+  <dialog id="mc-dialog" aria-labelledby="mc-title"><div class="mc-dialog-head"><div><small>全市场 / 板块共振</small><h2 id="mc-title">个股共振证据</h2></div><button type="button" id="mc-close" aria-label="关闭共振详情" title="关闭">×</button></div><div id="mc-body"></div></dialog>
+  <link rel="stylesheet" href="/assets/research/course-market-context.css?v=3">
+  <script src="/assets/research/course-market-context.js?v=3" defer></script>
 </body>
 </html>

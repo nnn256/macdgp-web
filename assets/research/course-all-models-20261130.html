@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>全部模型训练 · 课程策略工作台</title>
+  <link rel="stylesheet" href="course-history.css">
+  <style>
+    h1, .eyebrow { letter-spacing: 0; }
+    .page-head { margin-bottom: 14px; }
+    .band { border-top: 1px solid #d4e0df; padding-top: 15px; margin-top: 22px; min-width: 0; }
+    .band p { text-wrap: pretty; }
+    .sections { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0; }
+    .training-state { padding: 10px 12px; background: #e9f3ef; border: 1px solid #cbded7; border-radius: 3px; }
+    .fact { color: #435e62; }
+    .band .scroll { margin: 9px 0 12px; background: #fff; }
+    .band th[scope="row"] { color: inherit; background: #fff; font-weight: 600; }
+    .band th:not(:first-child), .band td { text-align: right; }
+    .band th { line-height: 1.45; }
+    time { white-space: nowrap; }
+    .band details { margin: 12px 0; }
+    .band summary { cursor: pointer; color: #176e63; }
+    .band h3 { margin: 15px 0 4px; font-size: 15px; }
+    @media (max-width: 560px) {
+      .band th, .band td { padding: 8px; white-space: normal; }
+      .band table { min-width: 450px; }
+      #daily table, #rolling > .scroll table { table-layout: fixed; min-width: 0; font-size: 11px; }
+      #daily th, #daily td, #rolling > .scroll th, #rolling > .scroll td { padding-inline: 5px; }
+    }
+  </style>
+</head>
+<body data-research-ui="20261213"><header class="research-hub" data-research-hub>
+  <a class="research-hub-brand" href="course-research.html" aria-label="算法研究中心首页"><span class="research-hub-mark" aria-hidden="true">MACD</span><span><strong>课程策略研究</strong><small>RESEARCH SUITE · A-SHARE</small></span></a>
+  <details class="research-hub-menu"><summary>研究导航 <span>核心页面</span></summary><nav aria-label="研究中心导航">
+    <a href="/">实时策略工作台</a><a href="course-all-models.html">全模型训练</a><a href="course-latest.html">收盘训练复盘</a><a href="course-continuous.html">连续研究监控</a><a href="course-live-watch.html">后台分时观察</a><a href="course-history.html">历史记录查询</a><a href="course-close-audit.html">日线独立核算</a><a href="course-sector.html">板块证据</a><a href="course-chip-followup.html">筹码覆盖追踪</a><a href="course-missed.html">漏选与学习</a><a href="course-research-journal.html">研究手记</a>
+  </nav></details><span class="research-hub-note">固定历史、盘后快照与盘中数据分开标注</span><a class="research-hub-home" href="/">返回实时工作台</a>
+</header>
+
+<main data-run="course-all-models-20261201-v1">
+  <nav aria-label="研究导航"><a href="/">实时工作台</a><a href="course-missed-model.html">漏选模型训练档案</a><a href="course-continuous.html">实时研究监控</a><a href="course-research-journal.html">研究与手记</a></nav>
+  <header class="page-head"><div><p class="eyebrow">课程策略工作台</p><h1>全部模型训练</h1></div></header>
+  <p class="training-state">训练与核验已完成 · 行情截至 2026-11-30 · 研究批次 · 分时候选均未达到筛选门槛</p>
+  <nav class="sections" aria-label="本页结果"><a href="#daily">日线排序</a><a href="#rolling">逐月滚动</a><a href="#minute">分时与双周期</a><a href="#recorded">盘中日志</a></nav>
+
+  <section class="band" id="daily" aria-labelledby="daily-title">
+    <h2 id="daily-title">日线 · 三种排序</h2>
+    <p class="fact">沪深北 5,583 只中，<strong>1,937 只（34.69%）</strong>
+      核验到 <time>2026-11-30</time>。3,637 只仅更新至中间日，3 只沿用旧档，6 只历史受阻。</p>
+    <p>最新拟合 <strong>2,947,452</strong> 股票日，最后信号日 2026-11-18，退出结算截至 2026-11-30。
+      下表历史检验使用发现段拟合的 1,815,910 股票日。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="日线排序历史检验"><table><thead><tr><th scope="col">排序</th><th scope="col">达标率</th><th scope="col">同组对照</th><th scope="col">双成本均值</th><th scope="col">闭合股票日</th><th scope="col">双成本记录</th></tr></thead><tbody><tr><th scope="row">达标率</th><td>20.42%</td><td>15.70%</td><td>-4.10%</td><td>22,657</td><td>6,282</td></tr>
+<tr><th scope="row">兼顾成本</th><td>20.03%</td><td>15.68%</td><td>-3.47%</td><td>22,873</td><td>6,256</td></tr>
+<tr><th scope="row">大亏惩罚</th><td>19.81%</td><td>15.70%</td><td>-3.24%</td><td>23,024</td><td>6,324</td></tr>
+<tr><th scope="row">趋势基线</th><td>17.66%</td><td>16.29%</td><td>-4.12%</td><td>23,060</td><td>6,455</td></tr></tbody></table></div>
+    <p class="muted">达标指 7 个交易日净收益至少 5%。双成本收益按股去除重叠持仓。
+      核对 3,052,083 条排序股票日、12 组排名和 2 次独立求解，差异 0。</p>
+    <p class="muted">本次日线覆盖低于正式更新的 97% 要求，结果作为历史研究批次保存。</p>
+    <p><a href="course-close-audit.html">日线来源与缺口</a> · <a href="course-latest.html">正式训练批次与逐股明细</a></p>
+  </section>
+  <section class="band" id="rolling" aria-labelledby="rolling-title">
+    <h2 id="rolling-title">逐月滚动 · 5 次拟合</h2>
+    <p>每月只用该月首个交易日前已退出的记录训练。独立 SQL 与求解器核对 4 组排序。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="逐月滚动历史检验"><table><thead><tr><th scope="col">排序</th><th scope="col">达标率</th><th scope="col">同组对照</th><th scope="col">双成本均值</th><th scope="col">闭合股票日</th><th scope="col">双成本记录</th></tr></thead><tbody><tr><th scope="row">固定达标率</th><td>20.42%</td><td>15.70%</td><td>-4.10%</td><td>22,657</td><td>6,282</td></tr>
+<tr><th scope="row">逐月达标率</th><td>19.57%</td><td>15.74%</td><td>-4.17%</td><td>22,553</td><td>6,480</td></tr>
+<tr><th scope="row">逐月兼顾成本</th><td>18.95%</td><td>15.77%</td><td>-3.95%</td><td>22,622</td><td>6,447</td></tr>
+<tr><th scope="row">逐月大亏惩罚</th><td>18.60%</td><td>15.75%</td><td>-3.80%</td><td>22,728</td><td>6,470</td></tr></tbody></table></div>
+    <details><summary>查看每月的训练截止与结果</summary>
+      <p class="muted">月表在每月重置持仓。上方全期表的持仓跨月连续。</p><div class="scroll" tabindex="0" role="region" aria-label="逐月拟合截止与样本"><table><thead><tr><th scope="col">首个信号日</th><th scope="col">训练退出截止</th><th scope="col">拟合股票日</th><th scope="col">滚动达标率</th><th scope="col">滚动双成本均值</th></tr></thead><tbody><tr><th scope="row">2026-07-01</th><td>2026-06-30</td><td>2,412,092</td><td>21.96%</td><td>-6.37%</td></tr>
+<tr><th scope="row">2026-08-03</th><td>2026-07-31</td><td>2,531,945</td><td>25.71%</td><td>2.35%</td></tr>
+<tr><th scope="row">2026-09-01</th><td>2026-08-31</td><td>2,641,610</td><td>16.83%</td><td>-3.66%</td></tr>
+<tr><th scope="row">2026-10-08</th><td>2026-09-30</td><td>2,751,232</td><td>13.08%</td><td>-5.40%</td></tr>
+<tr><th scope="row">2026-11-02</th><td>2026-10-30</td><td>2,839,377</td><td>18.50%</td><td>-3.31%</td></tr></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="band" id="minute" aria-labelledby="minute-title">
+    <h2 id="minute-title">分时与双周期 · 未来 5、15、30 分钟</h2>
+    <p>闭合分钟线回放截至 2026-11-30，追加窗口的日线背景截止 2026-11-26。双周期使用同股同刻且未来标签一致的样本。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="分时样本范围"><table><thead><tr><th scope="col">输入周期</th><th scope="col">历史样本股</th><th scope="col">截止日新增覆盖</th><th scope="col">样本总数</th><th scope="col">截止日样本</th><th scope="col">样本单位</th></tr></thead><tbody><tr><th scope="row">1 分钟</th><td>19</td><td>16</td><td>28,128</td><td>768</td><td>观察窗口</td></tr>
+<tr><th scope="row">5 分钟</th><td>24</td><td>23</td><td>35,664</td><td>1,104</td><td>观察窗口</td></tr>
+<tr><th scope="row">双周期</th><td>19</td><td>16</td><td>26,243</td><td>713</td><td>可比标签</td></tr></tbody></table></div>
+    <p class="muted">观察窗口包括尚无合格标签的行，同一时点可对应三个未来周期。重叠区检测到 1 分钟 149 根、
+      5 分钟 17 根和 30 分钟 1 根历史修订。受影响股票保留原样本，对应周期的截止日窗口暂缓追加。</p>
+    <h3>历史检验</h3>
+    <p>原拟合切分日 2026-11-05，筛选切分日 2026-11-20，维持原时间隔离。概率误差用 Brier 分数，越低越好。
+      结果以未来价格方向为标签，费用和实际成交未纳入。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="分时模型价格方向检验"><table><thead><tr><th scope="col">周期与标签</th><th scope="col">筛选段领先模型</th><th scope="col">筛选结果</th><th scope="col">后段误差</th><th scope="col">基线误差</th><th scope="col">截止日误差</th><th scope="col">截止日标签</th></tr></thead><tbody><tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2415</td><td>0.2415</td><td>0.2609</td><td>255</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>逻辑回归 L2=100</td><td>未达到筛选门槛</td><td>0.2470</td><td>0.2458</td><td>0.2664</td><td>238</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2490</td><td>0.2490</td><td>0.2687</td><td>220</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2435</td><td>0.2435</td><td>0.2571</td><td>368</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2459</td><td>0.2459</td><td>0.2602</td><td>345</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2489</td><td>0.2489</td><td>0.2641</td><td>322</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2415</td><td>0.2415</td><td>0.2609</td><td>255</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>1 分钟逻辑回归</td><td>未达到筛选门槛</td><td>0.2474</td><td>0.2458</td><td>0.2684</td><td>238</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>历史上涨率基线</td><td>未达到筛选门槛</td><td>0.2490</td><td>0.2490</td><td>0.2687</td><td>220</td></tr></tbody></table></div>
+    <details><summary>查看每个候选模型的误差</summary><div class="scroll" tabindex="0" role="region" aria-label="全部分时候选历史误差"><table><thead><tr><th scope="col">周期与标签</th><th scope="col">候选方法</th><th scope="col">筛选段误差</th><th scope="col">后段误差</th><th scope="col">截止日误差</th></tr></thead><tbody><tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>历史上涨率基线</td><td>0.2356</td><td>0.2415</td><td>0.2609</td></tr>
+<tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>完整条件概率表</td><td>0.2368</td><td>0.2409</td><td>0.2631</td></tr>
+<tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>核心条件概率表</td><td>0.2375</td><td>0.2413</td><td>0.2669</td></tr>
+<tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>逻辑回归 L2=10</td><td>0.2369</td><td>0.2407</td><td>0.2619</td></tr>
+<tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>逻辑回归 L2=100</td><td>0.2365</td><td>0.2405</td><td>0.2613</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>历史上涨率基线</td><td>0.2388</td><td>0.2458</td><td>0.2634</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>完整条件概率表</td><td>0.2401</td><td>0.2481</td><td>0.2716</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>核心条件概率表</td><td>0.2401</td><td>0.2487</td><td>0.2760</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>逻辑回归 L2=10</td><td>0.2387</td><td>0.2485</td><td>0.2691</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>逻辑回归 L2=100</td><td>0.2385</td><td>0.2470</td><td>0.2664</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>历史上涨率基线</td><td>0.2391</td><td>0.2490</td><td>0.2687</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>完整条件概率表</td><td>0.2418</td><td>0.2531</td><td>0.2700</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>核心条件概率表</td><td>0.2437</td><td>0.2562</td><td>0.2826</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>逻辑回归 L2=10</td><td>0.2414</td><td>0.2506</td><td>0.2682</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>逻辑回归 L2=100</td><td>0.2401</td><td>0.2491</td><td>0.2680</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>历史上涨率基线</td><td>0.2389</td><td>0.2435</td><td>0.2571</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>完整条件概率表</td><td>0.2405</td><td>0.2422</td><td>0.2621</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>核心条件概率表</td><td>0.2432</td><td>0.2422</td><td>0.2635</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>逻辑回归 L2=10</td><td>0.2416</td><td>0.2419</td><td>0.2585</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>逻辑回归 L2=100</td><td>0.2408</td><td>0.2418</td><td>0.2574</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>历史上涨率基线</td><td>0.2416</td><td>0.2459</td><td>0.2602</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>完整条件概率表</td><td>0.2429</td><td>0.2462</td><td>0.2671</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>核心条件概率表</td><td>0.2443</td><td>0.2457</td><td>0.2639</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>逻辑回归 L2=10</td><td>0.2432</td><td>0.2463</td><td>0.2639</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>逻辑回归 L2=100</td><td>0.2430</td><td>0.2461</td><td>0.2623</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>历史上涨率基线</td><td>0.2420</td><td>0.2489</td><td>0.2641</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>完整条件概率表</td><td>0.2446</td><td>0.2527</td><td>0.2778</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>核心条件概率表</td><td>0.2467</td><td>0.2520</td><td>0.2802</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>逻辑回归 L2=10</td><td>0.2468</td><td>0.2515</td><td>0.2910</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>逻辑回归 L2=100</td><td>0.2441</td><td>0.2496</td><td>0.2780</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>历史上涨率基线</td><td>0.2356</td><td>0.2415</td><td>0.2609</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>1 分钟逻辑回归</td><td>0.2363</td><td>0.2409</td><td>0.2630</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>5 分钟逻辑回归</td><td>0.2376</td><td>0.2404</td><td>0.2607</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>双周期逻辑回归</td><td>0.2378</td><td>0.2408</td><td>0.2645</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>历史上涨率基线</td><td>0.2388</td><td>0.2458</td><td>0.2634</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>1 分钟逻辑回归</td><td>0.2381</td><td>0.2474</td><td>0.2684</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>5 分钟逻辑回归</td><td>0.2396</td><td>0.2465</td><td>0.2665</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>双周期逻辑回归</td><td>0.2392</td><td>0.2481</td><td>0.2715</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>历史上涨率基线</td><td>0.2391</td><td>0.2490</td><td>0.2687</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>1 分钟逻辑回归</td><td>0.2413</td><td>0.2498</td><td>0.2661</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>5 分钟逻辑回归</td><td>0.2412</td><td>0.2492</td><td>0.2814</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>双周期逻辑回归</td><td>0.2434</td><td>0.2504</td><td>0.2784</td></tr></tbody></table></div></details>
+    <details><summary>查看截至 2026-11-30 的最新拟合样本</summary>
+      <p class="muted">使用截至当日已成熟的标签，按股去重叠。历史检验仍使用原训练切分的权重。</p><div class="scroll" tabindex="0" role="region" aria-label="分时模型最新拟合"><table><thead><tr><th scope="col">周期与标签</th><th scope="col">原拟合样本</th><th scope="col">截止日拟合样本</th><th scope="col">最后标签结算</th></tr></thead><tbody><tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>4,253</td><td>9,360</td><td>2026-11-30 14:55</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>3,979</td><td>8,750</td><td>2026-11-30 14:50</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>1,858</td><td>4,080</td><td>2026-11-30 14:50</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>5,376</td><td>11,888</td><td>2026-11-30 14:55</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>5,040</td><td>11,145</td><td>2026-11-30 14:50</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>2,352</td><td>5,201</td><td>2026-11-30 14:35</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>4,253</td><td>9,360</td><td>2026-11-30 14:55</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>3,979</td><td>8,750</td><td>2026-11-30 14:50</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>1,858</td><td>4,080</td><td>2026-11-30 14:50</td></tr></tbody></table></div>
+    </details>
+    <details><summary>查看旧版 Laplace 概率表复训</summary><div class="scroll" tabindex="0" role="region" aria-label="旧版概率表训练"><table><thead><tr><th scope="col">周期与标签</th><th scope="col">原拟合样本</th><th scope="col">截止日拟合样本</th><th scope="col">后段误差</th><th scope="col">截止日误差</th></tr></thead><tbody><tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>4,253</td><td>9,360</td><td>0.2422</td><td>0.2622</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>3,979</td><td>8,750</td><td>0.2546</td><td>0.2811</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>1,858</td><td>4,080</td><td>0.2655</td><td>0.3031</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>5,376</td><td>11,888</td><td>0.2469</td><td>0.2731</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>5,040</td><td>11,145</td><td>0.2489</td><td>0.2691</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>2,352</td><td>5,201</td><td>0.2619</td><td>0.2961</td></tr></tbody></table></div></details>
+    <p class="muted">旧拟合、筛选和追加前的后段指标已重算对账。分钟确认来自同一行情桥接，本轮未使用历史板块情绪特征。</p>
+  </section>
+
+  <section class="band" id="recorded" aria-labelledby="recorded-title">
+    <h2 id="recorded-title">盘中日志 · 2026-11-30</h2>
+    <p>用当天留存的条件状态重训。1 分钟核验 <strong>255 / 256</strong> 个观察时点，
+      5 分钟核验 <strong>368 / 368</strong> 个，
+      双周期有 <strong>707</strong> 个可比标签。
+      日线背景多数截至 2026-11-27，3 个时点使用标明的较早缓存。</p>
+    <p class="muted">排除 1 根收盘价或成交量出现修订的柱，并删失跨过该柱的
+      3 个未来窗口。误差沿用原切分模型，最新拟合样本包括已结算的当日标签。</p>
+    <details><summary>查看盘中日志各周期的样本与误差</summary><div class="scroll" tabindex="0" role="region" aria-label="现场日志模型拟合与检验"><table><thead><tr><th scope="col">周期与标签</th><th scope="col">当日有效标签</th><th scope="col">当日误差</th><th scope="col">基线误差</th><th scope="col">最新拟合样本</th></tr></thead><tbody><tr><th scope="row">1 分钟 · 未来 5 分钟</th><td>254</td><td>0.2605</td><td>0.2605</td><td>9,359</td></tr>
+<tr><th scope="row">1 分钟 · 未来 15 分钟</th><td>236</td><td>0.2665</td><td>0.2628</td><td>8,748</td></tr>
+<tr><th scope="row">1 分钟 · 未来 30 分钟</th><td>217</td><td>0.2682</td><td>0.2682</td><td>4,079</td></tr>
+<tr><th scope="row">5 分钟 · 未来 5 分钟</th><td>368</td><td>0.2571</td><td>0.2571</td><td>11,888</td></tr>
+<tr><th scope="row">5 分钟 · 未来 15 分钟</th><td>345</td><td>0.2602</td><td>0.2602</td><td>11,145</td></tr>
+<tr><th scope="row">5 分钟 · 未来 30 分钟</th><td>322</td><td>0.2641</td><td>0.2641</td><td>5,201</td></tr>
+<tr><th scope="row">双周期 · 未来 5 分钟</th><td>254</td><td>0.2605</td><td>0.2605</td><td>9,359</td></tr>
+<tr><th scope="row">双周期 · 未来 15 分钟</th><td>236</td><td>0.2684</td><td>0.2628</td><td>8,748</td></tr>
+<tr><th scope="row">双周期 · 未来 30 分钟</th><td>217</td><td>0.2682</td><td>0.2682</td><td>4,079</td></tr></tbody></table></div></details>
+    <p class="muted">独立核对 1,869 条日志样本并复算
+      36 项误差，最大差值 9.4e-16。</p>
+  </section>
+</main>
+</body>
+</html>
